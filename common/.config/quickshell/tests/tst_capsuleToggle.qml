@@ -43,4 +43,15 @@ TestCase {
         capsule.hovering = false;
         compare(capsule.toggled, false);
     }
+
+    // A popup opening inside the capsule releases it, though the pointer is
+    // still over the capsule.
+    function test_releasingCollapsesIt() {
+        const capsule = capsuleToggle();
+        capsule.toggle();
+        capsule.hovering = true;
+
+        capsule.release();
+        compare(capsule.toggled, false);
+    }
 }
