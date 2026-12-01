@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Hyprland
 import QtQuick
+import "../bar/CapsuleMotion.js" as CapsuleMotion
 import "PopupGrab.js" as PopupGrab
 import "PopupPlacement.js" as PopupPlacement
 
@@ -40,17 +41,54 @@ PopupWindow {
     } : null
     // The popup's own width; each popup sets it. The window is as wide, except
     // inside a capsule (PopupPlacement.width): there every popup but the big
-    // panels takes the width of the capsule's expanded row, never under 320
-    // px, so the capsule keeps one width and only grows downward; a popup's
-    // contents fill whatever width it gets.
+    // panels is never narrower than the capsule, and 40 px wider while the
+    // capsule's row is expanded again round it; a popup's contents fill
+    // whatever width it gets.
     property real popupWidth: 300
     readonly property real fittedWidth: PopupPlacement.width({
         popup: popup,
         popupWidth: popupWidth,
         inside: inside && capsule !== null,
-        expandedRowWidth: anchorProvider ? anchorProvider.capsuleExpandedRowWidth || 0 : 0,
-        restingRowWidth: capsule !== null ? capsule.width : 0
+        rowExpanded: inside && appearance.capsuleRowExpanded === true,
+        capsuleWidth: capsule !== null ? capsule.width : 0
     })
+    // The width the surface is drawn at, room included: fittedWidth, or on
+    // its way there while shown inside a capsule, on the capsule's spring,
+    // so the popup grows and shrinks with the capsule round it and its
+    // contents reflow as it goes. At once with reduce motion.
+    property real drawnWidth: 0
+    // While that width animates, the window holds the wider end, so it is
+    // resized once instead of every frame; 0 lets it follow fittedWidth.
+    property real heldWidth: 0
+    // How much narrower than the window the surface is drawn now: it sits
+    // centred in it, never past it (a growing spring overshoots).
+    readonly property real widthSpare: Math.max(0, implicitWidth - drawnWidth)
+
+    onFittedWidthChanged: {
+        widening.stop();
+        const spring = CapsuleMotion.springFor(appearance.motion, fittedWidth > drawnWidth);
+        if (!inside || !shown || spring.duration <= 0) {
+            heldWidth = 0;
+            drawnWidth = fittedWidth;
+            return;
+        }
+        heldWidth = Math.max(heldWidth, drawnWidth, fittedWidth);
+        widening.duration = spring.duration;
+        widening.easing.type = spring.easing;
+        widening.easing.overshoot = spring.overshoot;
+        widening.to = fittedWidth;
+        widening.start();
+    }
+
+    Component.onCompleted: drawnWidth = fittedWidth
+
+    NumberAnimation {
+        id: widening
+
+        target: frame
+        property: "drawnWidth"
+        onStopped: frame.heldWidth = 0
+    }
     // Room around a floating surface inside the window.
     readonly property real inset: 12
     // How far the curved corners joining an attached popup to the bar reach.
@@ -99,7 +137,9 @@ PopupWindow {
     readonly property real restingHeight: surface.implicitHeight + room.top + room.bottom
     // The surface's size now, which a capsule grows round while the popup is
     // inside it; it follows a popup resizing itself, unlike the window.
-    readonly property real surfaceWidth: surface.width
+    // Its width is where it is headed, not each frame on the way there: the
+    // capsule springs there on its own.
+    readonly property real surfaceWidth: fittedWidth - room.left - room.right
     readonly property real surfaceHeight: surface.height
     default property alias contents: surface.contents
     // Open and revealing: from the window's first frames on (PopupWarmUp),
@@ -133,7 +173,7 @@ PopupWindow {
     anchor.rect.y: placed.y
     color: "transparent"
 
-    implicitWidth: fittedWidth
+    implicitWidth: Math.max(fittedWidth, heldWidth)
     implicitHeight: Math.max(restingHeight, heldHeight + surface.padding * 2 + room.top + room.bottom)
 
     PopupWarmUp {
@@ -185,8 +225,8 @@ PopupWindow {
         anchors.right: parent.right
         anchors.top: frame.barPosition === "bottom" ? undefined : parent.top
         anchors.bottom: frame.barPosition === "bottom" ? parent.bottom : undefined
-        anchors.leftMargin: frame.room.left
-        anchors.rightMargin: frame.room.right
+        anchors.leftMargin: frame.room.left + frame.widthSpare / 2
+        anchors.rightMargin: frame.room.right + frame.widthSpare / 2
         anchors.topMargin: frame.room.top + frame.placed.surfaceShift
         anchors.bottomMargin: frame.room.bottom
         height: implicitHeight

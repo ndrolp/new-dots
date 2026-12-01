@@ -35,8 +35,9 @@ the popups: what a Bar position means for what is laid out from the bar
 stretch of the bar that opens it, how wide its contents are, and that a popup
 held through a control center stage change stays steady and on screen on a side
 bar, and that on a capsule a popup is inside it, centred on it right past its
-row with no room round it, as wide as the capsule's expanded row and never
-under 320 px, while the big panels keep their own size
+row with no room round it, its own width at rest and never narrower than
+the capsule, 40 px wider while the row is expanded again round it or as wide
+as the capsule round that row, while the big panels keep their own size
 (`components/panels/PopupPlacement.js`, `tst_capsulePopupWidth.qml`), the outline of an attached popup
 on each of them (`PopupOutline.js`), the surface every popup draws on, how
 it reveals away from the bar, that inside a capsule it draws only its
