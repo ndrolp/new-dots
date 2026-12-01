@@ -186,7 +186,7 @@
                             "restIconVisible": false,
                             "restTextVisible": true,
                             "textVisible": true,
-                            "twelveHour": false
+                            "twelveHour": true
                         }
                     },
                     {
