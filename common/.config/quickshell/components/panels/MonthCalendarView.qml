@@ -1,12 +1,16 @@
 import QtQuick
 import "../../config" as Config
+import ".." as Components
 import "." as Panels
 import "MonthCalendar.js" as MonthCalendar
 
 // The clock popup's month calendar: the month and year, the weekday
 // initials and six fixed weeks starting on the locale's first day of the
 // week (MonthCalendar.js), the neighbouring months' days dimmed and today in
-// the accent colour. View only: its days take no clicks.
+// the accent colour. The ‹ › arrows beside the title and the wheel over the
+// grid ask for the month before or after; clicking the title, when it shows
+// another month than today's, asks for the current one. It only asks:
+// whoever owns the calendar changes `month`. Its days take no clicks.
 Column {
     id: root
 
@@ -17,31 +21,79 @@ Column {
     property date today: new Date()
     property var locale: Qt.locale()
 
+    // Whether `month` is today's, whose title takes no click.
+    readonly property bool showsCurrentMonth: MonthCalendar.same(month, MonthCalendar.current(today))
     readonly property real cellWidth: width / 7
     readonly property real cellHeight: appearance.textSize + 14
 
     spacing: 6
 
+    // Asks for the month `steps` months after the shown one (before it when
+    // negative).
+    signal monthShifted(int steps)
+    // Asks for the current month.
+    signal currentMonthChosen()
+
     Config.Theme {
         id: theme
     }
 
-    // The month and year.
+    // The month and year, between the arrows.
     Item {
         id: header
 
         width: parent.width
-        height: title.implicitHeight + 4
+        height: Math.max(previous.height, titleFill.height)
 
-        Panels.ShellText {
-            id: title
+        Panels.SettingsButton {
+            id: previous
 
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
+            width: 32
+            appearance: root.appearance
+            label: "‹"
+            onActivated: root.monthShifted(-1)
+        }
+
+        // Today's month shows plain: no hover, no pointing hand.
+        Panels.SettingsHoverFill {
+            id: titleFill
+
+            objectName: "monthTitle"
             anchors.centerIn: parent
-            text: root.locale.standaloneMonthName(root.month.month, Locale.LongFormat)
-                + " " + root.month.year
-            color: theme.text
-            font.pixelSize: root.appearance.textSize
-            font.bold: true
+            width: title.implicitWidth + 20
+            height: title.implicitHeight + 8
+            appearance: root.appearance
+            radius: root.appearance.radius
+            enabled: !root.showsCurrentMonth
+            color: hovering && enabled ? theme.cardHover : "transparent"
+            cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+
+            Panels.ShellText {
+                id: title
+
+                anchors.centerIn: parent
+                text: root.locale.standaloneMonthName(root.month.month, Locale.LongFormat)
+                    + " " + root.month.year
+                color: theme.text
+                font.pixelSize: root.appearance.textSize
+                font.bold: true
+            }
+
+            TapHandler {
+                enabled: titleFill.enabled
+                onTapped: root.currentMonthChosen()
+            }
+        }
+
+        Panels.SettingsButton {
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            width: 32
+            appearance: root.appearance
+            label: "›"
+            onActivated: root.monthShifted(1)
         }
     }
 
@@ -67,6 +119,10 @@ Column {
     Grid {
         width: parent.width
         columns: 7
+
+        Components.WheelStepHandler {
+            onStepped: step => root.monthShifted(step)
+        }
 
         Repeater {
             model: MonthCalendar.days(root.month, root.locale.firstDayOfWeek, root.today)
