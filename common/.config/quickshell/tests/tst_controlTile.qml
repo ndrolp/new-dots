@@ -23,6 +23,7 @@ TestCase {
 
         property int radius: 12
         property int textSize: 13
+        property int barOpacity: 60
         readonly property var motion: Motion.motion(true)
     }
 
@@ -83,9 +84,15 @@ TestCase {
 
         compare(item.height, 64);
         compare(item.radius, 12);
-        compare(item.color, theme.backgroundSecondary);
         compare(item.border.width, 1);
         compare(item.border.color, Qt.rgba(theme.border.r, theme.border.g, theme.border.b, 0.5));
+    }
+
+    function test_aTileIsFilledAtItsBarsOpacity() {
+        const item = make();
+
+        compare(item.color, Qt.rgba(theme.backgroundSecondary.r, theme.backgroundSecondary.g,
+            theme.backgroundSecondary.b, 0.6));
     }
 
     function test_anActiveTileIsTintedWithItsColor() {

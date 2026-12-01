@@ -24,7 +24,8 @@ PopupRow {
     opacity: controlEnabled ? 1 : 0.45
     color: tile.active
         ? Qt.rgba(accentColor.r, accentColor.g, accentColor.b, tile.hovered ? 0.22 : 0.15)
-        : interactive && hovered ? tileTheme.surfaceHover : tileTheme.backgroundSecondary
+        : tileTheme.atOpacity(interactive && hovered ? tileTheme.surfaceHover : tileTheme.backgroundSecondary,
+            tile.appearance.barOpacity)
     border.width: 1
     border.color: tile.active
         ? Qt.rgba(accentColor.r, accentColor.g, accentColor.b, 0.35)

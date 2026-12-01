@@ -13,7 +13,8 @@ Rectangle {
     implicitHeight: inner.implicitHeight + padding * 2
     height: implicitHeight
     radius: appearance.radius
-    color: theme.backgroundSecondary
+    // At the bar's opacity, as the popup round it.
+    color: theme.atOpacity(theme.backgroundSecondary, appearance.barOpacity)
     border.width: 1
     border.color: Qt.rgba(theme.border.r, theme.border.g, theme.border.b, 0.5)
 

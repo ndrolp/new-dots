@@ -27,6 +27,13 @@ QtObject {
     readonly property color textMuted: colorscheme.colours.textMuted
     readonly property color textDisabled: colorscheme.colours.textDisabled
 
+    // `color` at `percent` (0 to 100, as a bar profile keeps its opacity) of
+    // its own opacity: a card inside a popup takes its bar's opacity, as the
+    // popup's background does.
+    function atOpacity(color, percent) {
+        return Qt.rgba(color.r, color.g, color.b, color.a * percent / 100);
+    }
+
     // The surface at 85% opacity, for a panel over a desktop the compositor
     // blurs behind it (a Hyprland layer rule on its namespace). The text keeps
     // its full colour, so it stays as readable as on the opaque surface.
