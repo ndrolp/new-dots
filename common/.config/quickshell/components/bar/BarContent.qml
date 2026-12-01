@@ -1,6 +1,7 @@
 import Quickshell
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Shapes
 import "../BarPosition.js" as BarPosition
 import "../../config" as Config
 import "../../config/BarProfileModel.js" as BarProfileModel
@@ -15,6 +16,7 @@ import "CapsuleRouting.js" as CapsuleRouting
 import "LiveElements.js" as LiveElements
 import "../panels" as Panels
 import "../panels/MediaCard.js" as MediaCard
+import "../panels/PopupTab.js" as PopupTab
 
 Item {
     id: root
@@ -38,6 +40,14 @@ Item {
     property bool barVisible: true
     // Where the open popup sits in the bar, as BarPopups reports it, or null.
     property var openPopup: null
+    // The popup shown tabbed out of its pill, as BarPopups.tabbedPopup has
+    // it, or null.
+    property var tabbedPopup: null
+    // That popup's pill (popupTab), drawn as a tab while it shows, or null.
+    readonly property var openTab: tabbedPopup !== null ? popupTab(tabbedPopup.popup) : null
+    // The bar element whose own pill is drawn as that tab, or "" (also when
+    // the tab is its group's background).
+    readonly property string tabbedElement: openTab !== null && openTab.group === "" ? openTab.element : ""
     required property var systemMonitor
     required property var workspaceService
     // The change a capsule shows instead of its row (see CapsuleChange.qml),
@@ -316,6 +326,60 @@ Item {
         return BarLayout.trigger(item, item.popupTriggerArea || null);
     }
 
+    // The pill a popup grows out of on a transparent bar (PopupTab.js): its
+    // element's own pill or, in a group, the group's background; null when it
+    // floats instead: on any other bar style, while pills are transparent,
+    // when its element isn't shown, or opens it from one of several parts
+    // (the app menu's titles). Returns its { x, y, width, height } in the bar
+    // content, its `radius`, `color` and whether it is outlined, `border`, its
+    // `element` and, for a group's background, `group` (its zone and index;
+    // "" for an element's own pill).
+    function popupTab(popup) {
+        if (!PopupTab.tabbed(appearance))
+            return null;
+        const element = popupElement(popup);
+        if (!elementShown(element))
+            return null;
+        const item = elementItem(element);
+        if (item.popupTriggerArea !== undefined)
+            return null;
+
+        const zone = BarProfileModel.elementZone(appearance.barElements, element);
+        const position = elementPosition(element);
+        if (position !== null && position.grouped) {
+            const backgrounds = zoneLayout(zone).backgrounds;
+            const index = backgrounds.findIndex(background => position.start >= background.start
+                && position.start < background.start + background.length);
+            if (index === -1)
+                return null;
+            const rect = BarLayout.groupBackground(layoutBar, zoneStart(zone) + backgrounds[index].start,
+                backgrounds[index].length);
+            return Object.assign({}, rect, {
+                radius: appearance.groupRadius,
+                color: groupColor,
+                border: appearance.groupBorder === true,
+                element: element,
+                group: zone + ":" + index
+            });
+        }
+
+        return {
+            x: item.x,
+            y: item.y,
+            width: item.width,
+            height: item.height,
+            radius: appearance.radius,
+            color: theme.surface,
+            border: BarProfileModel.elementBorderDrawn(appearance),
+            element: element,
+            group: ""
+        };
+    }
+
+    // A group's shared background, at the bar's opacity.
+    readonly property color groupColor: Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b,
+        theme.surface.a * appearance.barOpacity / 100)
+
     // The open popup, when it hangs from this zone. A popup whose bar element
     // isn't shown hangs from the zone at its end of the bar.
     function zonePopup(zone) {
@@ -492,6 +556,9 @@ Item {
                             required property int index
                             readonly property var background: zoneBackgrounds.backgrounds[index]
                                 || { start: 0, length: 0 }
+                            // Drawn as the tab of the popup growing out of it.
+                            readonly property bool tabbed: root.openTab !== null
+                                && root.openTab.group === zoneBackgrounds.modelData + ":" + index
                             readonly property var rect: BarLayout.groupBackground(root.layoutBar,
                                 root.zoneStart(zoneBackgrounds.modelData) + background.start, background.length)
 
@@ -502,9 +569,8 @@ Item {
                             radius: root.appearance.groupRadius
                             opacity: root.rowContents.opacity
                             scale: root.rowContents.scale
-                            color: Qt.rgba(theme.surface.r, theme.surface.g, theme.surface.b,
-                                theme.surface.a * root.appearance.barOpacity / 100)
-                            border.width: root.appearance.groupBorder ? 1 : 0
+                            color: tabbed ? "transparent" : root.groupColor
+                            border.width: root.appearance.groupBorder && !tabbed ? 1 : 0
                             border.color: root.appearance.groupBorder ? theme.border : "transparent"
 
                             AlongBarBehavior on x { appearance: root.appearance }
@@ -512,6 +578,57 @@ Item {
                             AlongBarBehavior on width { appearance: root.appearance }
                             AlongBarBehavior on height { appearance: root.appearance }
                         }
+                    }
+                }
+            }
+
+            // The pill a tabbed popup grows out of, in place of the element's
+            // own pill or its group's background: square towards a popup
+            // whose neck runs on from it, or round with its line open where
+            // a popup hangs from it (PopupTab.js).
+            Shape {
+                id: tabPill
+
+                readonly property var tab: root.openTab
+                // Where the pill starts along the bar window.
+                readonly property real pillStart: tab === null ? 0
+                    : root.sideBar ? root.y + tab.y : root.x + tab.x
+                readonly property var pill: tab === null ? null : {
+                    barPosition: root.appearance.barPosition,
+                    length: root.sideBar ? tab.height : tab.width,
+                    depth: root.sideBar ? tab.width : tab.height,
+                    radius: tab.radius,
+                    gap: root.tabbedPopup.hangs ? {
+                        start: root.tabbedPopup.start - pillStart,
+                        end: root.tabbedPopup.end - pillStart
+                    } : null
+                }
+
+                z: -1
+                visible: tab !== null
+                x: tab ? tab.x : 0
+                y: tab ? tab.y : 0
+                width: tab ? tab.width : 0
+                height: tab ? tab.height : 0
+                preferredRendererType: Shape.CurveRenderer
+
+                ShapePath {
+                    fillColor: tabPill.tab ? tabPill.tab.color : "transparent"
+                    strokeWidth: -1
+
+                    PathSvg {
+                        path: tabPill.pill ? PopupTab.svg(PopupTab.pillPath(tabPill.pill)) : ""
+                    }
+                }
+
+                ShapePath {
+                    fillColor: "transparent"
+                    strokeColor: tabPill.tab && tabPill.tab.border ? theme.border : "transparent"
+                    strokeWidth: 1
+                    capStyle: ShapePath.FlatCap
+
+                    PathSvg {
+                        path: tabPill.pill ? PopupTab.svg(PopupTab.pillBorder(tabPill.pill)) : ""
                     }
                 }
             }
@@ -569,7 +686,7 @@ Item {
                 visible: root.elementVisible("systemMonitor")
                 x: root.elementX("systemMonitor")
                 y: root.elementY("systemMonitor")
-                grouped: root.elementGrouped("systemMonitor")
+                grouped: root.elementGrouped("systemMonitor") || root.tabbedElement === "systemMonitor"
                 appearance: root.appearance
                 systemMonitor: root.systemMonitor
                 onClicked: root.popupRequested("system")
@@ -609,7 +726,8 @@ Item {
                 rowLook: element => root.rowLook(element)
                 elementX: element => root.elementX(element)
                 elementY: element => root.elementY(element)
-                elementGrouped: element => root.elementGrouped(element)
+                // No pill of its own while its group draws one, or its tab.
+                elementGrouped: element => root.elementGrouped(element) || root.tabbedElement === element
 
                 onPopupRequested: function(popup) {
                     root.popupRequested(popup);

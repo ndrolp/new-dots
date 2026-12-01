@@ -405,4 +405,98 @@ TestCase {
         compare(PopupPlacement.room({ barPosition: "top", inside: true, attached: false, inset: 12, joinRadius: 6 }),
             { top: 0, right: 0, bottom: 0, left: 0 });
     }
+
+    // A tabbed popup's pill: 60 px from 900 along a top bar, its side
+    // towards the popup 34 px from the screen edge.
+    readonly property var tabPill: ({ start: 900, length: 60, reach: 34 })
+
+    function test_aTabbedPopupStartsRightAtItsPill() {
+        compare(PopupPlacement.position(placement({ tab: tabPill })).y, 34);
+    }
+
+    function test_aTabbedPopupIsCentredOnItsElement() {
+        compare(PopupPlacement.position(placement({ tab: tabPill })).x, 760);
+    }
+
+    function test_aTabbedPopupCoversAGroupWiderThanItsElementAllows() {
+        // Centred on the element (900-1020) it would start at 760; its
+        // group's background runs from 600, so it starts there instead.
+        const placed = PopupPlacement.position(placement({ tab: { start: 600, length: 500, reach: 34 },
+            popupWidth: 532 }));
+        compare(placed.x, 600);
+    }
+
+    function test_aTabbedPopupCoversAPillPastTheBarsMargin() {
+        const placed = PopupPlacement.position(placement({ trigger: { start: 4, length: 40 },
+            tab: { start: 4, length: 40, reach: 34 } }));
+        compare(placed.x, 4);
+    }
+
+    function test_aTabbedPopupIsLongEnoughForItsJoinsAndCorners() {
+        const width = tab => PopupPlacement.width({ barPosition: "top", popupWidth: 300, tab: tab,
+            radius: 12, joinRadius: 6 });
+        compare(width({ start: 0, length: 60 }), 300);
+        compare(width({ start: 0, length: 400 }), 436);
+    }
+
+    function test_onASideBarATabbedPopupIsWiderByItsNeck() {
+        compare(PopupPlacement.width({ barPosition: "left", popupWidth: 300, tab: { start: 0, length: 400 },
+            radius: 12, joinRadius: 6 }), 306);
+    }
+
+    function test_aTabbedPopupHasRoomOnlyForItsNeck_data() {
+        return [
+            { tag: "top", room: { top: 6, right: 0, bottom: 0, left: 0 } },
+            { tag: "bottom", room: { top: 0, right: 0, bottom: 6, left: 0 } },
+            { tag: "left", room: { top: 0, right: 0, bottom: 0, left: 6 } },
+            { tag: "right", room: { top: 0, right: 6, bottom: 0, left: 0 } }
+        ];
+    }
+
+    function test_aTabbedPopupHasRoomOnlyForItsNeck(data) {
+        compare(PopupPlacement.room({ barPosition: data.tag, tabbed: true, attached: false, inset: 12,
+            joinRadius: 6 }), data.room);
+    }
+
+    function test_aTabsPillIsMeasuredFromTheScreenEdge_data() {
+        const pill = { x: 100, y: 4, width: 60, height: 30 };
+        const sidePill = { x: 4, y: 100, width: 30, height: 60 };
+        return [
+            { tag: "top", pill: pill, window: windows.top, span: { start: 100, length: 60, reach: 34, radius: 0 } },
+            { tag: "bottom", pill: pill, window: windows.bottom, span: { start: 100, length: 60, reach: 36, radius: 0 } },
+            { tag: "left", pill: sidePill, window: windows.left, span: { start: 100, length: 60, reach: 34, radius: 0 } },
+            { tag: "right", pill: sidePill, window: windows.right, span: { start: 100, length: 60, reach: 36, radius: 0 } }
+        ];
+    }
+
+    function test_aTabsPillIsMeasuredFromTheScreenEdge(data) {
+        compare(PopupPlacement.tabSpan(data.tag, data.window, data.pill), data.span);
+    }
+
+    function test_aTabsPillIsAsRoundAsItsCornersAreDrawn() {
+        compare(PopupPlacement.tabSpan("top", windows.top, { x: 100, y: 4, width: 600, height: 30, radius: 31 }).radius,
+            15);
+    }
+
+    // A group's background 800 px long from 500, its ends 15 px round, that a
+    // 400 px popup hangs from.
+    readonly property var hungPill: ({ start: 500, length: 800, reach: 34, radius: 15, hangs: true })
+
+    function test_aPopupHangingFromItsPillKeepsItsOwnWidth() {
+        compare(PopupPlacement.width({ barPosition: "top", popupWidth: 400, tab: hungPill, radius: 12,
+            joinRadius: 6 }), 400);
+    }
+
+    function test_aPopupHangingFromItsPillIsCentredOnItsElement() {
+        compare(PopupPlacement.position(placement({ tab: hungPill })).x, 760);
+    }
+
+    function test_aPopupHangingFromItsPillStaysClearOfItsRoundEnds() {
+        compare(PopupPlacement.position(placement({ trigger: { start: 500, length: 40 }, tab: hungPill })).x, 515);
+        compare(PopupPlacement.position(placement({ trigger: { start: 1260, length: 40 }, tab: hungPill })).x, 885);
+    }
+
+    function test_aPopupHangingFromItsPillStartsRightAtIt() {
+        compare(PopupPlacement.position(placement({ tab: hungPill })).y, 34);
+    }
 }

@@ -4,13 +4,16 @@ import QtQuick
 import "../bar/CapsuleMotion.js" as CapsuleMotion
 import "PopupGrab.js" as PopupGrab
 import "PopupPlacement.js" as PopupPlacement
+import "PopupTab.js" as PopupTab
+import "../BarPosition.js" as BarPosition
 
 // The frame every popup shares: the window placed next to the bar element
 // that opened it, hosting the popup surface. A popup only puts its contents
 // inside; the window is as tall as they are unless the popup says otherwise.
 // On an opaque or docked bar the popup is attached: it hangs from the bar in the
 // bar's own color and opacity. On any other transparent bar it floats clear of
-// it. On a capsule it is inside the capsule, which grows round it. A focus grab, not the compositor's popup grab, closes it on a click
+// it, or grows out of its bar element's pill when there is one (tabbed,
+// PopupTab.js). On a capsule it is inside the capsule, which grows round it. A focus grab, not the compositor's popup grab, closes it on a click
 // outside it and its bar, so the window stays up for the close animation.
 PopupWindow {
     id: frame
@@ -31,6 +34,28 @@ PopupWindow {
     readonly property bool attached: PopupPlacement.attached(appearance)
     // Decided by the bar profile too: on a capsule the popup opens inside it.
     readonly property bool inside: PopupPlacement.inside(appearance)
+    // The pill it grows out of on a transparent bar, in the bar content
+    // (BarContent.popupTab), or null when it floats.
+    readonly property var tabPill: PopupTab.tabbed(appearance) && anchorProvider
+        && anchorProvider.popupTab ? anchorProvider.popupTab(popup) : null
+    // That pill along the bar window, as PopupPlacement takes it, or null.
+    readonly property var tabSpan: tabPill === null ? null
+        : PopupPlacement.tabSpan(barPosition, { width: barWindow.width, height: barWindow.height }, {
+            x: anchorProvider.x + tabPill.x,
+            y: anchorProvider.y + tabPill.y,
+            width: tabPill.width,
+            height: tabPill.height,
+            radius: tabPill.radius
+        })
+    // How long the popup is along the bar with room for an attached popup's
+    // joins: its own width, or on a side bar its contents' height and the joins.
+    readonly property real hangingLength: BarPosition.sideBar(barPosition)
+        ? surface.implicitHeight + joinRadius * 2 : popupWidth
+    // The pill, and whether the popup hangs from it (PopupTab.hangs) instead
+    // of flaring out of it.
+    readonly property var tab: tabSpan === null ? null
+        : Object.assign({}, tabSpan, { hangs: PopupTab.hangs(hangingLength, tabSpan) })
+    readonly property bool tabHangs: tab !== null && tab.hangs
     // The capsule's row in the bar window, which a popup inside sits right
     // past; null without a capsule.
     readonly property var capsule: anchorProvider && anchorProvider.capsulePlace ? {
@@ -47,7 +72,11 @@ PopupWindow {
     property real popupWidth: 300
     readonly property real fittedWidth: PopupPlacement.width({
         popup: popup,
+        barPosition: barPosition,
         popupWidth: popupWidth,
+        tab: tab,
+        radius: appearance.radius,
+        joinRadius: joinRadius,
         inside: inside && capsule !== null,
         rowExpanded: inside && appearance.capsuleRowExpanded === true,
         capsuleWidth: capsule !== null ? capsule.width : 0
@@ -109,6 +138,7 @@ PopupWindow {
         capsule: capsule,
         trigger: anchorProvider ? PopupPlacement.triggerSpan(barPosition, anchorProvider,
             anchorProvider.popupTrigger(popup)) : null,
+        tab: tab,
         edge: edge,
         content: anchorProvider ? {
             x: anchorProvider.x,
@@ -123,8 +153,10 @@ PopupWindow {
     readonly property real placedEnd: placed.end
     readonly property var room: PopupPlacement.room({
         barPosition: barPosition,
-        attached: attached,
+        // Hanging from its pill it leaves the room an attached popup does.
+        attached: attached || tabHangs,
         inside: inside,
+        tabbed: tab !== null && !tabHangs,
         inset: inset,
         joinRadius: joinRadius
     })
@@ -234,6 +266,14 @@ PopupWindow {
         open: frame.shown
         attached: frame.attached
         inside: frame.inside
+        // The neck runs along the pill, from where the surface starts.
+        tab: frame.tab === null ? null : {
+            neck: { start: frame.tab.start - frame.placedStart,
+                end: frame.tab.start + frame.tab.length - frame.placedStart },
+            color: frame.tabPill.color,
+            border: frame.tabPill.border,
+            hangs: frame.tabHangs
+        }
         joinRadius: frame.joinRadius
         radius: frame.appearance.radius
         barOpacity: frame.appearance.barOpacity

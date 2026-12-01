@@ -422,6 +422,7 @@ Variants {
                     configOpen: panel.configOpen
                     activePopup: panel.activePopup
                     openPopup: barPopups.openPopup
+                    tabbedPopup: barPopups.tabbedPopup
                     monitorScreen: panel.screen
                     monitors: panel.monitors
                     pomodoro: panel.pomodoro

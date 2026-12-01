@@ -52,7 +52,8 @@ Item {
     // Where each element goes, provided by the bar's single walk per zone.
     property var elementX: element => 0
     property var elementY: element => 0
-    // Whether an element sits in a group, provided by the bar's walk.
+    // Whether an element draws no pill of its own, provided by the bar's walk:
+    // it sits in a group, or its popup's tab is drawn in its place.
     property var elementGrouped: element => false
     signal popupRequested(string popup)
 
