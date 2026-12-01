@@ -3,6 +3,7 @@ import QtTest
 import "../config/BarProfileModel.js" as BarProfileModel
 import "../config/SchemaMigrations.js" as SchemaMigrations
 import "../components/bar/BarElementItems.js" as BarElementItems
+import "../modules/OpenPopup.js" as OpenPopup
 
 TestCase {
     name: "BarElements"
@@ -718,7 +719,7 @@ TestCase {
 
     function test_aPopupNamedAfterItsElementOpensUnderIt() {
         compare(BarElementItems.popupElement("battery"), "battery");
-        compare(BarElementItems.popupElement("pomodoro"), "clock");
+        compare(BarElementItems.popupElement("clock"), "clock");
     }
 
     function test_someBarElementsOpenNoPopup() {
@@ -739,11 +740,11 @@ TestCase {
         compare(BarElementItems.popupElement("privacy"), "privacy");
     }
 
-    // The pomodoro opens the popup it is controlled from, which a pomodoro is
-    // started from through the clock, so it opens under the clock.
-    function test_thePomodoroOpensThePopupItIsControlledFrom() {
+    // The pomodoro opens the clock popup (on its pomodoro tab, OpenPopup.js),
+    // which opens under the clock.
+    function test_thePomodoroOpensTheClockPopupUnderTheClock() {
         verify(BarElementItems.opensPopup("pomodoro"));
-        compare(BarElementItems.popupElement("pomodoro"), "clock");
+        compare(BarElementItems.popupElement(OpenPopup.target("pomodoro").popup), "clock");
     }
 
     function test_workspacesHaveARadiusOption() {

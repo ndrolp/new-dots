@@ -926,7 +926,7 @@ Item {
 
         MouseArea {
             anchors.fill: parent
-            onClicked: root.popupRequested("pomodoro")
+            onClicked: root.popupRequested("clock")
         }
     }
 

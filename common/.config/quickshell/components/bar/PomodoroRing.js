@@ -3,7 +3,7 @@
 .import "../Clamp.js" as Clamp
 
 // The pomodoro's ring, inside a capsule (the ring view of
-// components/panels/PomodoroPopup.qml) and on its live element at rest: how
+// components/panels/PomodoroTab.qml) and on its live element at rest: how
 // much of it is drawn and in which colour. Each phase's colour and name come
 // from its entry in PomodoroPhases.js.
 
