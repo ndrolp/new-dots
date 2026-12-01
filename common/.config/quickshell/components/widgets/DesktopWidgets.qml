@@ -24,6 +24,7 @@ Variants {
     model: Quickshell.screens
 
     readonly property int widgetGap: 10
+    readonly property int networkCardHeight: 116
 
     // `desktop` is the desktop widgets configuration of one monitor.
     function widgetEnabled(desktop, widget) {
@@ -45,6 +46,8 @@ Variants {
             return 96;
         if (widget === "calendar")
             return 74;
+        if (widget === "network")
+            return root.networkCardHeight;
         return 72;
     }
 
@@ -201,11 +204,14 @@ Variants {
             }
 
             DesktopCard {
+                id: mediaCard
+
                 widget: "media"
                 width: 290
                 height: 74
                 desktop: widgetWindow.desktop
                 active: !!desktop && desktop.media.enabled && widgetWindow.player !== null
+                readonly property bool playing: !!widgetWindow.player && widgetWindow.player.isPlaying
 
                 Row {
                     anchors.fill: parent
@@ -230,13 +236,41 @@ Variants {
                         width: parent.width - 38
                         spacing: 2
 
-                        ShellText {
+                        // The title, with cava's bars right after it while
+                        // the track plays.
+                        Row {
                             width: parent.width
-                            text: widgetWindow.player ? widgetWindow.player.trackTitle : ""
-                            color: theme.text
-                            elide: Text.ElideRight
-                            font.pixelSize: root.appearance.textSize
-                            font.bold: true
+                            spacing: 8
+
+                            ShellText {
+                                id: mediaTitle
+
+                                anchors.verticalCenter: parent.verticalCenter
+                                width: Math.min(implicitWidth,
+                                    parent.width - (mediaBars.visible ? mediaBars.width + parent.spacing : 0))
+                                text: widgetWindow.player ? widgetWindow.player.trackTitle : ""
+                                color: theme.text
+                                elide: Text.ElideRight
+                                font.pixelSize: root.appearance.textSize
+                                font.bold: true
+                            }
+
+                            Bar.MediaLiveBars {
+                                id: mediaBars
+
+                                anchors.verticalCenter: parent.verticalCenter
+                                visible: mediaCard.playing
+                                height: Math.round(mediaTitle.font.pixelSize * 0.9)
+                                width: implicitWidth
+                                barCount: 6
+                                barWidth: 2
+                                cava: root.cava
+                                motion: root.appearance.motion
+                                playing: mediaCard.playing
+                                drawing: mediaCard.active && mediaCard.playing && widgetWindow.visible
+                                smoothing: bars.source === "cava" ? root.appearance.motion.frame
+                                    : Math.min(root.appearance.motion.frame * 3, equaliserInterval)
+                            }
                         }
 
                         ShellText {
@@ -340,10 +374,12 @@ Variants {
             DesktopCard {
                 widget: "network"
                 width: 206
-                height: 72
+                height: root.networkCardHeight
                 desktop: widgetWindow.desktop
 
                 Column {
+                    id: networkColumn
+
                     anchors.fill: parent
                     anchors.margins: 10
                     spacing: 5
@@ -357,11 +393,27 @@ Variants {
                         font.bold: true
                     }
 
+                    // The arrows take their line's color, so they read as the
+                    // graph's legend.
                     ShellText {
-                        text: "󰇚  " + root.systemMonitor.formatRate(root.systemMonitor.networkDownloadRate)
-                            + "    󰕒  " + root.systemMonitor.formatRate(root.systemMonitor.networkUploadRate)
+                        id: networkRates
+
+                        textFormat: Text.StyledText
+                        text: "<font color=\"" + theme.green + "\">󰇚</font>  "
+                            + root.systemMonitor.formatRate(root.systemMonitor.networkDownloadRate)
+                            + "    <font color=\"" + theme.blue + "\">󰕒</font>  "
+                            + root.systemMonitor.formatRate(root.systemMonitor.networkUploadRate)
                         color: theme.text
                         font.pixelSize: root.appearance.textSize - 3
+                    }
+
+                    NetworkRateGraph {
+                        width: parent.width
+                        height: networkColumn.height - y
+                        download: root.systemMonitor.networkDownloadHistory
+                        upload: root.systemMonitor.networkUploadHistory
+                        downloadColor: theme.green
+                        uploadColor: theme.blue
                     }
                 }
             }

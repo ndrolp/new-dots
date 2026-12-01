@@ -1,5 +1,6 @@
 import Quickshell.Io
 import QtQuick
+import "../components/widgets/NetworkGraph.js" as NetworkGraph
 
 QtObject {
     id: root
@@ -21,6 +22,9 @@ QtObject {
     property real diskTotalGiB: 0
     property real networkDownloadRate: 0
     property real networkUploadRate: 0
+    // The last minute of rates, oldest first, one per poll (NetworkGraph.js).
+    property var networkDownloadHistory: []
+    property var networkUploadHistory: []
     property real gpuUsage: -1
     property real gpuTemperature: 0
     property real previousCpuTotal: 0
@@ -79,6 +83,10 @@ QtObject {
             if (elapsed > 0) {
                 networkDownloadRate = Math.max(0, (received - previousNetworkReceived) / elapsed);
                 networkUploadRate = Math.max(0, (transmitted - previousNetworkTransmitted) / elapsed);
+                networkDownloadHistory = NetworkGraph.pushSample(networkDownloadHistory,
+                    networkDownloadRate, NetworkGraph.historyLength);
+                networkUploadHistory = NetworkGraph.pushSample(networkUploadHistory,
+                    networkUploadRate, NetworkGraph.historyLength);
             }
         }
 
