@@ -12,6 +12,19 @@ function current(date) {
     return { year: date.getFullYear(), month: date.getMonth() };
 }
 
+// The month `steps` months after `month` (before it when negative), across
+// years as needed.
+function shifted(month, steps) {
+    const index = month.year * 12 + month.month + steps;
+    const year = Math.floor(index / 12);
+    return { year: year, month: index - year * 12 };
+}
+
+// Whether `a` and `b` are the same month.
+function same(a, b) {
+    return a.year === b.year && a.month === b.month;
+}
+
 // The days of the week in the grid's columns, starting on `firstDayOfWeek`.
 function weekdays(firstDayOfWeek) {
     const days = [];
