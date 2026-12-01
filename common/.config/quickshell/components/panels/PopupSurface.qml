@@ -5,6 +5,7 @@ import "../BarPosition.js" as BarPosition
 import "../bar/CapsuleMotion.js" as CapsuleMotion
 import "PopupOutline.js" as PopupOutline
 import "PopupPlacement.js" as PopupPlacement
+import "PopupTab.js" as PopupTab
 
 // The surface a popup draws on, its contents inset by the padding. Floating,
 // it is one flat card with a hairline border and no shadow, opening with a
@@ -17,7 +18,11 @@ import "PopupPlacement.js" as PopupPlacement
 // as CapsuleMotion.contents has them that far in (fading and growing in from
 // 0.95 a third of the way into the spring; fading and shrinking out at once). Any window can host it; hide the window
 // while reveal is 0. It takes no appearance, so the host passes in its motion settings. Closing, it
-// ignores input while the animation runs.
+// ignores input while the animation runs. Tabbed, it grows out of its bar
+// element's pill (PopupTab.js): a neck as wide as the pill, `joinRadius` deep
+// towards the bar past the surface, flares into the surface, painted in the
+// pill's color and outlined when the pill is; it unfolds from the pill as an
+// attached one does.
 Rectangle {
     id: surface
 
@@ -31,6 +36,16 @@ Rectangle {
     // Sits inside a capsule, which is drawn round it: no fill or border of its
     // own, and its contents fade in where they rest.
     property bool inside: false
+    // Grows out of a pill: { neck: { start, end } along the surface, color,
+    // border, hangs }, or null. Hanging from it, it is drawn as an attached
+    // surface, in the pill's color and line; flaring, with a neck.
+    property var tab: null
+    readonly property bool flares: tab !== null && !tab.hangs
+    // Drawn with an attached surface's outline.
+    readonly property bool hangs: attached || (tab !== null && tab.hangs)
+    // Unfolds from the bar, attached or tabbed, instead of sliding in.
+    readonly property bool unfolds: attached || tab !== null
+    readonly property real surfaceDepth: BarPosition.sideBar(barPosition) ? width : height
     // The host may paint a floating surface in its own colors.
     property color fillColor: theme.surface
     property color borderColor: theme.border
@@ -65,8 +80,20 @@ Rectangle {
     // How far towards the bar a floating surface starts sliding from.
     readonly property real revealOffset: 8
     // How far an attached surface has unfolded, measured from the bar.
-    readonly property real unfolded: (BarPosition.sideBar(barPosition) ? width : height)
-        * (attached ? reveal : 1)
+    readonly property real unfolded: flares ? Math.max(0, tabUnfolded - joinRadius)
+        : surfaceDepth * (unfolds ? reveal : 1)
+    // How far a tabbed surface has unfolded from the pill, its neck included.
+    readonly property real tabUnfolded: (surfaceDepth + joinRadius) * reveal
+    readonly property var tabBody: !flares ? null : {
+        barPosition: barPosition,
+        width: width,
+        height: height,
+        length: BarPosition.sideBar(barPosition) ? height : width,
+        unfolded: tabUnfolded,
+        neck: tab.neck,
+        radius: radius,
+        joinRadius: joinRadius
+    }
     // The part of the surface that has unfolded.
     readonly property var unfoldedArea: PopupOutline.unfoldedArea({
         barPosition: barPosition,
@@ -81,14 +108,14 @@ Rectangle {
     // Off while closing, so a fast second click reaches nothing.
     enabled: open
     implicitHeight: content.height + padding * 2
-    color: attached || inside ? "transparent" : fillColor
+    color: unfolds || inside ? "transparent" : fillColor
     border.color: borderColor
-    border.width: attached || inside ? 0 : 1
+    border.width: unfolds || inside ? 0 : 1
     radius: theme.radius
-    opacity: attached || inside ? 1 : reveal
+    opacity: unfolds || inside ? 1 : reveal
     transform: Translate {
         readonly property var offset: PopupPlacement.towardsBar(surface.barPosition,
-            surface.attached || surface.inside ? 0 : surface.revealOffset * (1 - surface.reveal))
+            surface.unfolds || surface.inside ? 0 : surface.revealOffset * (1 - surface.reveal))
 
         x: offset.x
         y: offset.y
@@ -99,7 +126,7 @@ Rectangle {
     function revealDurationTo(to) {
         if (inside)
             return to > 0 ? motion.capsule.expand.duration : motion.capsule.collapse.duration;
-        return attached ? motion.medium : motion.short;
+        return unfolds ? motion.medium : motion.short;
     }
 
     Behavior on reveal {
@@ -135,11 +162,11 @@ Rectangle {
         y: path.y
         width: path.width
         height: path.height
-        visible: surface.attached && surface.unfolded > 0
+        visible: surface.hangs && surface.unfolded > 0
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
-            fillColor: surface.attachedColor
+            fillColor: surface.tab ? surface.tab.color : surface.attachedColor
             strokeWidth: -1
             startX: outline.path.start.x
             startY: outline.path.start.y
@@ -184,7 +211,8 @@ Rectangle {
         y: path.y
         width: path.width
         height: path.height
-        visible: surface.attached && surface.barBorder && surface.unfolded > 0
+        visible: surface.hangs && (surface.tab ? surface.tab.border : surface.barBorder)
+            && surface.unfolded > 0
         preferredRendererType: Shape.CurveRenderer
 
         ShapePath {
@@ -217,7 +245,41 @@ Rectangle {
         }
     }
 
-    // Shows only what has unfolded of an attached surface.
+    // A tabbed surface's outline, neck included, and its line.
+    Shape {
+        id: tabOutline
+
+        readonly property var path: surface.tabBody ? PopupTab.bodyPath(surface.tabBody) : null
+
+        x: path ? path.x : 0
+        y: path ? path.y : 0
+        width: path ? path.width : 0
+        height: path ? path.height : 0
+        visible: path !== null && surface.tabUnfolded > 0
+        preferredRendererType: Shape.CurveRenderer
+
+        ShapePath {
+            fillColor: surface.tab ? surface.tab.color : "transparent"
+            strokeWidth: -1
+
+            PathSvg {
+                path: tabOutline.path ? PopupTab.svg(tabOutline.path) : ""
+            }
+        }
+
+        ShapePath {
+            fillColor: "transparent"
+            strokeColor: surface.tab && surface.tab.border ? surface.borderColor : "transparent"
+            strokeWidth: 1
+            capStyle: ShapePath.FlatCap
+
+            PathSvg {
+                path: surface.tabBody ? PopupTab.svg(PopupTab.bodyBorder(surface.tabBody)) : ""
+            }
+        }
+    }
+
+    // Shows only what has unfolded of an attached or tabbed surface.
     Item {
         id: unfoldedPart
 
@@ -225,7 +287,7 @@ Rectangle {
         y: surface.unfoldedArea.y
         width: surface.unfoldedArea.width
         height: surface.unfoldedArea.height
-        clip: surface.attached
+        clip: surface.unfolds
 
         // Stays where it rests in the surface, whatever part has unfolded.
         Item {
@@ -235,7 +297,7 @@ Rectangle {
             y: surface.padding - unfoldedPart.y
             width: surface.width - surface.padding * 2
             height: childrenRect.height
-            opacity: surface.attached
+            opacity: surface.unfolds
                 ? Math.max(0, (surface.reveal - surface.contentsDelay) / (1 - surface.contentsDelay))
                 : surface.insideLook.opacity
             scale: surface.insideLook.scale

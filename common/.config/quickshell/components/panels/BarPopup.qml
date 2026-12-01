@@ -25,4 +25,14 @@ PopupFrame {
     open: popups.activePopup === popup
     onDismissed: popups.popupClosed(popup)
     onPlacementChanged: popups.popupPlaced(popup, placement)
+    // While it shows tabbed, from its first frame to the end of its fold, the
+    // bar draws its pill as the tab (BarPopups.tabbedPopup).
+    readonly property var tabShown: tab !== null && visible ? {
+        popup: popup,
+        hangs: tabHangs,
+        start: placedStart,
+        end: placedEnd
+    } : null
+    onTabShownChanged: popups.popupTabbed(popup, tabShown)
+    Component.onDestruction: popups.popupTabbed(popup, null)
 }

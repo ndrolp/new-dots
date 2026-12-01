@@ -1,13 +1,16 @@
 .pragma library
 .import "../BarPosition.js" as BarPosition
 .import "../../config/BarProfileModel.js" as BarProfileModel
+.import "PopupTab.js" as PopupTab
 
 // Where a popup opens in its bar window, from the Bar position: away from the
 // bar, towards the inside of the screen; along the bar, centred on the bar
 // element that opened it, whatever zone it sits in, shifted to stay on screen;
 // at an end of the bar when its element isn't on the bar. Either way it keeps clear
 // of the bar's rounded ends. On an opaque or docked bar popups are attached:
-// they hang from the bar itself. On a transparent bar they float. On a capsule
+// they hang from the bar itself. On a transparent bar they are tabbed: they
+// grow out of their bar element's pill, or of its group's background
+// (PopupTab.js); without a pill to grow from, they float. On a capsule
 // they are inside it: centred on it, right past its row, and the capsule grows
 // round them.
 
@@ -35,8 +38,21 @@ var expandedRowGrowth = 40;
 // row at rest, and `expandedRowGrowth` more while the row is expanded
 // (`rowExpanded`), never narrower than the capsule round its row now,
 // `capsuleWidth`. Takes { popup, popupWidth, inside, rowExpanded,
-// capsuleWidth }.
+// capsuleWidth }. A tabbed popup hanging from its pill (`tab.hangs`) keeps
+// its own width. One flaring out of it (`tab`, its pill's { start, length }
+// along the bar) is never shorter along a top or bottom bar than its pill with room
+// for its joins and corners beside it (PopupTab.minimumLength, with `radius`
+// and `joinRadius`); on a side bar its neck takes `joinRadius` of its width,
+// so it is that much wider.
 function width(given) {
+    if (given.tab && given.tab.hangs)
+        return given.popupWidth;
+    if (given.tab) {
+        if (BarPosition.sideBar(given.barPosition))
+            return given.popupWidth + given.joinRadius;
+        return Math.max(given.popupWidth,
+            PopupTab.minimumLength(given.tab.length, given.radius, given.joinRadius));
+    }
     if (!given.inside || ownSizePanels.indexOf(given.popup) !== -1)
         return given.popupWidth;
     const own = given.popupWidth + (given.rowExpanded ? expandedRowGrowth : 0);
@@ -57,6 +73,37 @@ function insidePlacement(placement) {
             ? { start: capsule.y, length: capsule.height }
             : { start: capsule.x, length: capsule.width }
     });
+}
+
+// A tabbed popup flaring out of its pill opens wherever it covers the whole
+// pill: from where it would start, `along`, it moves just far enough to, even
+// past the bar's margins. One hanging from its pill moves just far enough to
+// stay within it, clear of its rounded ends. Any other popup stays at `along`.
+function coveringTab(placement, along, popupLength) {
+    const tab = placement.tab;
+    if (!tab)
+        return along;
+    if (tab.hangs)
+        return Math.max(tab.start + tab.radius,
+            Math.min(along, tab.start + tab.length - tab.radius - popupLength));
+    return Math.min(tab.start, Math.max(along, tab.start + tab.length - popupLength));
+}
+
+// A tabbed popup's pill as position takes it, { start, length, reach,
+// radius }: `radius` as round as its corners are drawn, never more than half
+// its size. Takes the Bar position, the bar window's { width, height } and the
+// pill's { x, y, width, height, radius } in it.
+function tabSpan(barPosition, window, pill) {
+    const radius = Math.max(0, Math.min(pill.radius || 0, pill.width / 2, pill.height / 2));
+    const reachBy = {
+        top: pill.y + pill.height,
+        bottom: window.height - pill.y,
+        left: pill.x + pill.width,
+        right: window.width - pill.x
+    };
+    return BarPosition.sideBar(barPosition)
+        ? { start: pill.y, length: pill.height, reach: reachBy[barPosition], radius: radius }
+        : { start: pill.x, length: pill.width, reach: reachBy[barPosition] || reachBy.top, radius: radius };
 }
 
 // A distance as an { x, y } offset pointing at the bar.
@@ -92,6 +139,9 @@ function start(placement, popupLength, barLength) {
 function reach(placement) {
     const content = placement.content;
 
+    if (placement.tab)
+        return placement.tab.reach;
+
     if (placement.attached)
         return placement.thickness;
 
@@ -114,6 +164,10 @@ function reach(placement) {
 // trigger: { start, length } | null (the bar element, along the bar in bar
 // window coordinates; null when it isn't on the bar),
 // content: { x, y, width, height } | null (the bar content the elements sit in),
+// tab: { start, length, reach, radius, hangs } | null (a tabbed popup's pill:
+// along the bar, how far its side towards the popup is from the window's side
+// on the screen's edge, how round its ends are (PopupPlacement.tabSpan), and
+// whether the popup hangs from it (PopupTab.hangs)),
 // inside (on a capsule), capsule: { x, y, width, height } (its row, in the bar
 // window, when inside) }.
 // `popupHeight` is the window's height and `restingHeight` what it would be
@@ -132,8 +186,8 @@ function position(given) {
     const length = sideBar ? placement.popupHeight : placement.popupWidth;
     const resting = !sideBar ? length
         : placement.restingHeight === undefined ? placement.popupHeight : placement.restingHeight;
-    const along = start(placement, length, barLength);
-    const restingStart = start(placement, resting, barLength);
+    const along = coveringTab(placement, start(placement, length, barLength), length);
+    const restingStart = coveringTab(placement, start(placement, resting, barLength), resting);
     const area = BarPosition.area(barPosition, {
         along: along,
         away: reach(placement),
@@ -156,11 +210,15 @@ function position(given) {
 // to the bar. The window's width counts that room on any Bar position, so a side
 // bar, whose joins are above and below it, leaves as much free on the far side
 // and the contents are as wide as on top. One inside a capsule leaves none: the
-// capsule is drawn round it. Takes { barPosition, attached, inside, inset,
-// joinRadius }.
+// capsule is drawn round it. A tabbed one leaves `joinRadius` towards the
+// bar, for its neck, and none elsewhere. Takes { barPosition, attached,
+// inside, tabbed, inset, joinRadius }.
 function room(placement) {
     if (placement.inside)
         return { top: 0, right: 0, bottom: 0, left: 0 };
+
+    if (placement.tabbed)
+        return BarPosition.sides(placement.barPosition, placement.joinRadius, 0, 0);
 
     if (!placement.attached)
         return { top: placement.inset, right: placement.inset, bottom: placement.inset, left: placement.inset };

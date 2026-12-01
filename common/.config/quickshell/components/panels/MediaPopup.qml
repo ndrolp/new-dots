@@ -278,7 +278,8 @@ BarPopup {
                     width: parent.width
                     height: 48
                     radius: root.appearance.radius
-                    color: rowHover.hovered ? theme.surfaceHover : theme.backgroundSecondary
+                    color: theme.atOpacity(rowHover.hovered ? theme.surfaceHover : theme.backgroundSecondary,
+                        root.appearance.barOpacity)
 
                     HoverHandler {
                         id: rowHover

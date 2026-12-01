@@ -46,6 +46,20 @@ Item {
     signal popupTabChosen(string popup, string tab)
     signal audioOutputSelected(var output)
 
+    // The popup showing tabbed out of its bar element's pill, { popup, hangs,
+    // start, end } (whether it hangs from the pill, and the stretch of the bar
+    // window it spans), or null.
+    property var tabbedPopup: null
+
+    // A tabbed popup showing, `shown` as tabbedPopup has it, or done folding,
+    // null; like popupPlaced, a popup only clears itself.
+    function popupTabbed(popup, shown) {
+        if (shown)
+            tabbedPopup = shown;
+        else if (tabbedPopup && tabbedPopup.popup === popup)
+            tabbedPopup = null;
+    }
+
     // A closing popup clears only itself: the next one may have opened already.
     function popupPlaced(popup, placement) {
         if (placement)
