@@ -26,20 +26,21 @@ function inside(bar) {
 var ownSizePanels = Object.freeze(["launcher", "unifiedSearch", "quickSearch", "wallpapers",
     "colorschemes", "clipboard", "powerMenu", "settings", "audioOutputs"]);
 
-// The narrowest a popup inside a capsule gets.
-var insideMinimumWidth = 320;
+// How much wider than its own a popup inside a capsule gets while the
+// capsule's row is expanded again round it.
+var expandedRowGrowth = 40;
 
 // How wide a popup's window is. Outside a capsule, its own `popupWidth`.
-// Inside one, every popup but the ownSizePanels is exactly as wide as the
-// capsule's expanded row, `expandedRowWidth` (0 while none has been seen,
-// when the row at rest, `restingRowWidth`, stands in), never under
-// insideMinimumWidth: the capsule keeps one width and only grows downward.
-// Takes { popup, popupWidth, inside, expandedRowWidth, restingRowWidth }.
+// Inside one, every popup but the ownSizePanels takes its own width with the
+// row at rest, and `expandedRowGrowth` more while the row is expanded
+// (`rowExpanded`), never narrower than the capsule round its row now,
+// `capsuleWidth`. Takes { popup, popupWidth, inside, rowExpanded,
+// capsuleWidth }.
 function width(given) {
     if (!given.inside || ownSizePanels.indexOf(given.popup) !== -1)
         return given.popupWidth;
-    const row = given.expandedRowWidth > 0 ? given.expandedRowWidth : given.restingRowWidth;
-    return Math.max(insideMinimumWidth, row || 0);
+    const own = given.popupWidth + (given.rowExpanded ? expandedRowGrowth : 0);
+    return Math.max(own, given.capsuleWidth || 0);
 }
 
 // A popup inside a capsule placed as one floating right past the capsule's
