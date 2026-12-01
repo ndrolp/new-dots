@@ -106,6 +106,8 @@ BarPopup {
                 appearance: root.appearance
                 month: root.shownMonth
                 today: root.today
+                onMonthShifted: steps => root.shownMonth = MonthCalendar.shifted(root.shownMonth, steps)
+                onCurrentMonthChosen: root.shownMonth = MonthCalendar.current(root.today)
             }
 
             Panels.PomodoroTab {

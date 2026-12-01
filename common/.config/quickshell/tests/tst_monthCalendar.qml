@@ -86,4 +86,22 @@ TestCase {
         compare(MonthCalendar.weekdays(sunday), [0, 1, 2, 3, 4, 5, 6]);
         compare(MonthCalendar.weekdays(6), [6, 0, 1, 2, 3, 4, 5]);
     }
+
+    function test_shiftingStepsOneMonthWithinAYear() {
+        compare(MonthCalendar.shifted({ year: 2026, month: 5 }, 1), { year: 2026, month: 6 });
+        compare(MonthCalendar.shifted({ year: 2026, month: 5 }, -1), { year: 2026, month: 4 });
+    }
+
+    function test_shiftingCrossesYearBoundaries() {
+        compare(MonthCalendar.shifted({ year: 2026, month: 11 }, 1), { year: 2027, month: 0 });
+        compare(MonthCalendar.shifted({ year: 2026, month: 0 }, -1), { year: 2025, month: 11 });
+        compare(MonthCalendar.shifted({ year: 2026, month: 10 }, 14), { year: 2028, month: 0 });
+        compare(MonthCalendar.shifted({ year: 2026, month: 1 }, -26), { year: 2023, month: 11 });
+    }
+
+    function test_theSameMonthIsTheSame() {
+        verify(MonthCalendar.same({ year: 2026, month: 11 }, { year: 2026, month: 11 }));
+        verify(!MonthCalendar.same({ year: 2026, month: 11 }, { year: 2025, month: 11 }));
+        verify(!MonthCalendar.same({ year: 2026, month: 11 }, { year: 2026, month: 10 }));
+    }
 }
