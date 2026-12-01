@@ -236,9 +236,15 @@ Variants {
                         width: parent.width - 38
                         spacing: 2
 
-                        // The title, with cava's bars right after it while
-                        // the track plays.
+                        // The title, with cava's bars filling the rest of
+                        // the row while the track plays. A long title leaves
+                        // room for at least `minimumBars` of them.
                         Row {
+                            id: mediaTitleRow
+
+                            readonly property int minimumBars: 6
+                            readonly property real barStep: mediaBars.barWidth + mediaBars.gap
+
                             width: parent.width
                             spacing: 8
 
@@ -246,8 +252,10 @@ Variants {
                                 id: mediaTitle
 
                                 anchors.verticalCenter: parent.verticalCenter
-                                width: Math.min(implicitWidth,
-                                    parent.width - (mediaBars.visible ? mediaBars.width + parent.spacing : 0))
+                                width: Math.min(implicitWidth, parent.width - (mediaBars.visible
+                                    ? mediaTitleRow.minimumBars * mediaTitleRow.barStep - mediaBars.gap
+                                        + parent.spacing
+                                    : 0))
                                 text: widgetWindow.player ? widgetWindow.player.trackTitle : ""
                                 color: theme.text
                                 elide: Text.ElideRight
@@ -262,7 +270,10 @@ Variants {
                                 visible: mediaCard.playing
                                 height: Math.round(mediaTitle.font.pixelSize * 0.9)
                                 width: implicitWidth
-                                barCount: 6
+                                // As many as fit in what the title leaves.
+                                barCount: Math.max(mediaTitleRow.minimumBars, Math.floor(
+                                    (mediaTitleRow.width - mediaTitle.width - mediaTitleRow.spacing + gap)
+                                        / mediaTitleRow.barStep))
                                 barWidth: 2
                                 cava: root.cava
                                 motion: root.appearance.motion
