@@ -134,6 +134,23 @@ Item {
             BarPlacement.capsuleEndPadding(appearance), pillRow.depth + appearance.spacing,
             BarPlacement.capsulePadding(appearance))
         : null
+    // How wide the capsule is round its expanded row, as last seen showing
+    // it; 0 until then and on any other bar style. Popups inside take this
+    // width (PopupPlacement.width), even once the row folds to rest for them.
+    property real capsuleExpandedRowWidth: 0
+    readonly property real capsuleRowWidth: capsuleRowPlace !== null ? capsuleRowPlace.width : 0
+    readonly property bool showsExpandedRow: capsuleRowPlace !== null && capsuleChange === null
+        && appearance.capsuleRowExpanded === true
+
+    function rememberExpandedRow() {
+        if (showsExpandedRow && capsuleRowWidth > 0)
+            capsuleExpandedRowWidth = capsuleRowWidth;
+    }
+
+    // Once the row's switch between views has settled, not mid-way.
+    onCapsuleRowWidthChanged: Qt.callLater(rememberExpandedRow)
+    onShowsExpandedRowChanged: Qt.callLater(rememberExpandedRow)
+
     // The capsule glance's size while it shows, or null.
     readonly property var glanceSize: capsuleRowPlace !== null && glanceShown
         ? { width: glanceView.width, height: glanceView.height } : null
