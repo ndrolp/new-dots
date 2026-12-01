@@ -3,7 +3,8 @@ import QtTest
 import "../components/bar"
 
 // When hovering the capsule expands it: after a short hover, and it stays
-// expanded a while after the pointer leaves.
+// expanded a while after the pointer leaves. A popup opening inside it folds
+// it at once, and hovering expands it again only after the pointer has left.
 TestCase {
     name: "CapsuleHover"
 
@@ -65,5 +66,51 @@ TestCase {
         capsule.hovering = true;
         wait(400);
         compare(capsule.expanded, true);
+    }
+
+    // A popup opening inside it folds it at once, though the pointer is still
+    // over it.
+    function test_foldingCollapsesAtOnce() {
+        const capsule = hover();
+        capsule.hovering = true;
+        tryCompare(capsule, "expanded", true, 300);
+
+        capsule.fold();
+        compare(capsule.expanded, false);
+    }
+
+    // The pointer still resting on it doesn't expand it again.
+    function test_thePointerStillOnItDoesNotExpandIt() {
+        const capsule = hover();
+        capsule.hovering = true;
+        tryCompare(capsule, "expanded", true, 300);
+
+        capsule.fold();
+        wait(400);
+        compare(capsule.expanded, false);
+    }
+
+    // Folding it while it is about to expand keeps it folded.
+    function test_foldingBeforeItExpandsKeepsItFolded() {
+        const capsule = hover();
+        capsule.hovering = true;
+        wait(50);
+
+        capsule.fold();
+        wait(300);
+        compare(capsule.expanded, false);
+    }
+
+    // Once the pointer has left it, coming back expands it again.
+    function test_leavingAndComingBackExpandsItAgain() {
+        const capsule = hover();
+        capsule.hovering = true;
+        tryCompare(capsule, "expanded", true, 300);
+        capsule.fold();
+
+        capsule.hovering = false;
+        wait(50);
+        capsule.hovering = true;
+        tryCompare(capsule, "expanded", true, 300);
     }
 }

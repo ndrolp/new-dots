@@ -138,8 +138,9 @@ Variants {
             // where nothing reads it. Its size changes as the row does,
             // animated, and the reserved space stays as it is collapsed.
             // A popup inside doesn't hold it: like a dynamic island, the
-            // capsule then fits the popup and the row at rest, and hovering
-            // the row still expands it to switch popups.
+            // capsule then fits the popup and the row at rest (see
+            // onActivePopupChanged), and hovering the row expands it again to
+            // switch popups once the pointer has left it and come back.
             readonly property bool capsuleExpanded: CapsuleRouting.expanded({
                 hover: capsuleHover.expanded,
                 toggled: capsuleToggle.toggled
@@ -190,6 +191,16 @@ Variants {
             property bool configOpen: bar.configOpen
             property string activePopup: bar.activePopupWindow === panel
                 ? bar.activePopup : ""
+            // A popup opening inside the capsule, or another taking its
+            // place, folds its row at once, though the pointer rests on it:
+            // hovering expands it again only once the pointer has left it
+            // (CapsuleHover.fold), and SUPER+I's expansion ends.
+            onActivePopupChanged: {
+                if (panel.activePopup !== "" && BarProfileModel.capsule(panel.barAppearance)) {
+                    capsuleHover.fold();
+                    capsuleToggle.release();
+                }
+            }
             property var monitors: bar.monitors
             property var pomodoro: bar.pomodoro
             property var notificationHistory: bar.notificationHistory
