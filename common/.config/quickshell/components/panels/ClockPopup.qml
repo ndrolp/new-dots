@@ -1,6 +1,7 @@
 import QtQuick
 import "." as Panels
 import "../../config" as Config
+import "ClockPopupNames.js" as Names
 import "ClockPopupTabs.js" as ClockPopupTabs
 import "MonthCalendar.js" as MonthCalendar
 
@@ -14,8 +15,9 @@ BarPopup {
 
     required property var pomodoro
 
-    // The tab shown: "calendar" or "pomodoro".
-    readonly property string tab: popups.activeTab === "pomodoro" ? "pomodoro" : "calendar"
+    // The tab shown: the calendar or the pomodoro (ClockPopupNames.js).
+    readonly property string tab: popups.activeTab === Names.clockPopup.pomodoro
+        ? Names.clockPopup.pomodoro : Names.clockPopup.calendar
     // The month the calendar shows, { year, month }: the current one each
     // time it opens; switching tabs keeps it.
     property var shownMonth: MonthCalendar.current(new Date())
@@ -24,13 +26,13 @@ BarPopup {
     // The tabs, as the segmented choice takes them: the pomodoro's carries
     // its countdown while one is started (ClockPopupTabs.js).
     readonly property var tabs: ClockPopupTabs.tabs(pomodoro, theme)
-    readonly property real shownTabHeight: tab === "pomodoro"
+    readonly property real shownTabHeight: tab === Names.clockPopup.pomodoro
         ? pomodoroTab.implicitHeight : calendar.implicitHeight
     // Switching tabs while shown animates; opening doesn't (the reveal covers
     // it), nor does anything under Reduce motion.
     readonly property bool animatesHeight: open && reveal === 1 && appearance.motion.long > 0
 
-    popup: "clock"
+    popup: Names.clockPopup.popup
     popupWidth: 320
 
     onOpenChanged: {
@@ -101,7 +103,7 @@ BarPopup {
             Panels.MonthCalendarView {
                 id: calendar
 
-                visible: root.tab === "calendar"
+                visible: root.tab === Names.clockPopup.calendar
                 width: parent.width
                 appearance: root.appearance
                 month: root.shownMonth
@@ -113,7 +115,7 @@ BarPopup {
             Panels.PomodoroTab {
                 id: pomodoroTab
 
-                visible: root.tab === "pomodoro"
+                visible: root.tab === Names.clockPopup.pomodoro
                 width: parent.width
                 appearance: root.appearance
                 pomodoro: root.pomodoro

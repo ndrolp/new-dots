@@ -277,6 +277,15 @@ TestCase {
         compare(next.tab, "calendar");
     }
 
+    // Opened without a clicked element (IPC, the focused bar), the clock
+    // popup shows the calendar, so the clock then closes it.
+    function test_theClockPopupOpenedOnTheFocusedBarShowsTheCalendar() {
+        const open = OpenPopup.openedOnFocusedBar(OpenPopup.none, "clock", bars, "AOC");
+        compare(open.popup, "clock");
+        compare(open.tab, "calendar");
+        compare(OpenPopup.requested(open, "clock", rightBar), OpenPopup.none);
+    }
+
     function test_aPopupWithoutTabsHasNoTab() {
         compare(OpenPopup.requested(OpenPopup.none, "battery", leftBar).tab, "");
     }

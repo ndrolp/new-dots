@@ -22,6 +22,12 @@ function phaseColor(phase, colours) {
     return colours[PomodoroPhases.phase(phase).colour];
 }
 
+// The countdown's colour, on the pomodoro bar element and the clock popup's
+// Pomodoro tab: green while it runs, muted (the subtext colour) while paused.
+function countdownColor(running, colours) {
+    return running ? colours.green : colours.textMuted;
+}
+
 // The phase's name, shown under the time left.
 function phaseName(phase) {
     return PomodoroPhases.phase(phase).name;

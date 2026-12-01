@@ -100,7 +100,7 @@ Scope {
         configOpen: root.settings.shown
         activePopup: root.openPopup.popup
         activePopupWindow: root.openPopup.window
-        activePopupTab: root.openPopup.tab || ""
+        activePopupTab: root.openPopup.tab
         monitors: root.monitors
         pomodoro: root.pomodoro
         notificationHistory: root.notificationHistory
