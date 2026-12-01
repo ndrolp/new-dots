@@ -66,7 +66,7 @@ Feature {
             screen = window.screen;
         open = next.where === SettingsPlace.where.centered;
         if (next.where === SettingsPlace.where.inside)
-            bar.openPopup = { popup: OpenPopup.settings, window: next.window };
+            bar.openPopup = OpenPopup.opened(OpenPopup.settings, next.window);
         else if (popupOpen)
             bar.closePopup();
         moving = false;

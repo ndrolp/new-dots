@@ -6,8 +6,8 @@
 
 // What each phase is: its `name`, the colorscheme colour it is drawn in
 // (`colour`, a Theme.qml colour name), which of `lengths` it lasts
-// (`length`) and what the pomodoro popup outside a capsule says while it
-// runs and while it is paused (`running`, `paused`).
+// (`length`) and what the clock popup's Pomodoro tab outside a capsule says
+// while it runs and while it is paused (`running`, `paused`).
 const phases = {
     work: { name: "Focus", colour: "red", length: "durationSeconds",
         running: "Focus session in progress", paused: "Timer paused" },
@@ -33,9 +33,9 @@ function next(name, lengths) {
     return { phase: "work", remainingSeconds: lengths.durationSeconds, running: false, started: false };
 }
 
-// What the pomodoro popup outside a capsule says under the time left: the
-// phase that runs or is paused, or, before a pomodoro starts, to choose its
-// focus duration.
+// What the clock popup's Pomodoro tab outside a capsule says under the time
+// left: the phase that runs or is paused, or, before a pomodoro starts, to
+// choose its focus duration.
 function status(name, running, started) {
     if (!started)
         return "Choose a focus duration";

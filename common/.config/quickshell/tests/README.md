@@ -391,8 +391,14 @@ the colorscheme wallpapers: the folders applying a colorscheme moves to, its
 own or Default's for an orientation it has none for, and a wallpaper for each
 monitor apart from the others' while there are enough, saved in one go
 (`config/WallpaperModel.js`; `tst_colorschemeWallpapers.qml`),
-which popup is open across the bars and which bar IPC opens one on
-(`modules/OpenPopup.js`), where the settings panel opens: inside the capsule of the bar it is
+which popup is open across the bars and which bar IPC opens one on, and
+which tab of the clock popup the clock and the pomodoro open, switch to or
+close it from (`modules/OpenPopup.js`), its Pomodoro tab carrying the
+countdown while one is started, green running and muted paused
+(`components/panels/ClockPopupTabs.js`; a segmented choice's option can
+colour its own text, `SettingsChoice.qml`), the clock popup's month calendar: six weeks from
+the locale's first day of the week, the neighbouring months' days and today
+(`components/panels/MonthCalendar.js`, `tst_monthCalendar.qml`), where the settings panel opens: inside the capsule of the bar it is
 asked from, or of the focused monitor's for IPC and other panels, centered on any other bar and
 while that capsule is hidden for a fullscreen window, which of those closes it, and
 that it follows a live bar style change on its bar, moving between the two and staying open

@@ -459,6 +459,21 @@ TestCase {
         verify(!chosen.font.bold);
     }
 
+    // An option can bring its own text colour (the clock popup's running
+    // pomodoro), chosen or not; the others keep accent or plain text.
+    function test_anOptionCanColourItsOwnText() {
+        const item = make(choice, { value: "balanced" });
+        item.options = [
+            { label: "Compact", value: "compact", color: "#00ff00" },
+            { label: "Balanced", value: "balanced", color: "#888888" },
+            { label: "Spacious", value: "spacious" }
+        ];
+
+        compare(textOf(item, "Compact").color, "#00ff00");
+        compare(textOf(item, "Balanced").color, "#888888");
+        compare(textOf(item, "Spacious").color, theme.text);
+    }
+
     // Sizes that match no preset leave every option unmarked.
     function test_aValueMatchingNoOptionMarksNone() {
         const item = make(choice, { value: "" });

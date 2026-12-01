@@ -3,7 +3,7 @@
 .import "../Clamp.js" as Clamp
 
 // The pomodoro's ring, inside a capsule (the ring view of
-// components/panels/PomodoroPopup.qml) and on its live element at rest: how
+// components/panels/PomodoroTab.qml) and on its live element at rest: how
 // much of it is drawn and in which colour. Each phase's colour and name come
 // from its entry in PomodoroPhases.js.
 
@@ -20,6 +20,12 @@ function fraction(remaining, total) {
 // red, a break green.
 function phaseColor(phase, colours) {
     return colours[PomodoroPhases.phase(phase).colour];
+}
+
+// The countdown's colour, on the pomodoro bar element and the clock popup's
+// Pomodoro tab: green while it runs, muted (the subtext colour) while paused.
+function countdownColor(running, colours) {
+    return running ? colours.green : colours.textMuted;
 }
 
 // The phase's name, shown under the time left.

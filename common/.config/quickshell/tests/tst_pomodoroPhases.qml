@@ -32,8 +32,9 @@ TestCase {
         compare(PomodoroPhases.length(data.phase, lengths), data.seconds);
     }
 
-    // What the pomodoro popup outside a capsule says under the time left:
-    // the phase that runs or is paused, or what to do before starting.
+    // What the clock popup's Pomodoro tab outside a capsule says under the
+    // time left: the phase that runs or is paused, or what to do before
+    // starting.
     function test_theStatusSaysWhichPhaseRuns_data() {
         return [
             { tag: "focus running", phase: "work", running: true, started: true,

@@ -1,18 +1,57 @@
 .pragma library
 .import "../components/panels/ControlCenterNames.js" as Names
+.import "../components/panels/ClockPopupNames.js" as ClockNames
 
-// Which popup is open, and on which bar (its panel window): at most one at a
-// time across every monitor.
+// Which popup is open, on which bar (its panel window) and, for a popup with
+// tabs, which tab it shows: at most one at a time across every monitor.
+// `tab` is "" for a popup without tabs; a popup with tabs always has one.
 
-var none = Object.freeze({ popup: "", window: null });
+const clock = ClockNames.clockPopup;
+
+// The tab each popup with tabs opens on when nothing asks for one.
+const defaultTabs = Object.freeze({ [clock.popup]: clock.defaultTab });
+
+// An open popup: `popup` on `window`, showing `tab`. Without a tab it shows
+// its default one, or none for a popup without tabs.
+function opened(popup, window, tab) {
+    return { popup: popup, window: window, tab: tab || defaultTabs[popup] || "" };
+}
+
+var none = Object.freeze(opened("", null));
+
+// The bar elements (by element id) that open a popup with tabs, each on its
+// own tab: the clock and the pomodoro open the clock popup, on the calendar
+// and the pomodoro.
+var tabOwners = Object.freeze({
+    "clock": Object.freeze({ popup: clock.popup, tab: clock.calendar }),
+    "pomodoro": Object.freeze({ popup: clock.popup, tab: clock.pomodoro })
+});
 
 function isOpen(open, popup, window) {
     return open.popup === popup && open.window === window;
 }
 
-// A bar element was clicked: its popup opens, or closes if it was the open one.
-function requested(open, popup, window) {
-    return isOpen(open, popup, window) ? none : { popup: popup, window: window };
+// What a bar element (or IPC) asks for: { popup, tab }, the popup it opens
+// and the tab it opens on. A popup asked for by name opens on its default
+// tab, or on "" when it has no tabs.
+function target(request) {
+    return tabOwners[request] || { popup: request, tab: opened(request, null).tab };
+}
+
+// A bar element was clicked: its popup opens, or closes if it was the open
+// one. A popup with tabs opens on the element's tab; open on another tab, it
+// switches to the element's and stays open.
+function requested(open, request, window) {
+    const wanted = target(request);
+    if (isOpen(open, wanted.popup, window) && open.tab === wanted.tab)
+        return none;
+    return opened(wanted.popup, window, wanted.tab);
+}
+
+// A tab was chosen inside the open popup: it shows that tab. One that is no
+// longer open changes nothing.
+function tabChosen(open, popup, window, tab) {
+    return isOpen(open, popup, window) ? opened(popup, window, tab) : open;
 }
 
 // A popup closed itself: a click outside it and its bar, another grab taking
@@ -67,7 +106,7 @@ function openedOnFocusedBar(open, popup, bars, focusedMonitor) {
     const window = focusedBar(bars, focusedMonitor);
     if (window === null || isOpen(open, popup, window))
         return open;
-    return { popup: popup, window: window };
+    return opened(popup, window);
 }
 
 // SUPER+C and SUPER+N move between the control center's stages. Each asks
@@ -85,5 +124,5 @@ function controlCenterShortcut(open, stage, preferred, bars, focusedMonitor, con
         const closes = stage === preferred || !controlsEnabled;
         return { open: closes ? none : open, stage: closes ? stage : preferred };
     }
-    return { open: { popup: Names.controlCenter.popup, window: window }, stage: preferred };
+    return { open: opened(Names.controlCenter.popup, window), stage: preferred };
 }

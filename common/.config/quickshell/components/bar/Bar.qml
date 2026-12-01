@@ -19,6 +19,8 @@ Variants {
     property bool configOpen: false
     property string activePopup: ""
     property var activePopupWindow: null
+    // The tab the open popup shows, for a popup with tabs (OpenPopup.js).
+    property string activePopupTab: ""
     required property var monitors
     required property var pomodoro
     required property var notificationHistory
@@ -40,6 +42,7 @@ Variants {
     signal panelReady(var screen, var panelWindow)
     signal popupRequested(string popup, var panelWindow)
     signal popupClosed(string popup, var panelWindow)
+    signal popupTabChosen(string popup, string tab, var panelWindow)
     signal popupCloseRequested(string element)
     signal audioOutputSelected(var output)
     // A capsule hands back the notifications it can't show any more, to show
@@ -478,6 +481,7 @@ Variants {
                 popupAnchorProvider: barContent
                 appMenuId: barContent.appMenuId
                 activePopup: panel.activePopup
+                activeTab: bar.activePopupTab
                 pomodoro: panel.pomodoro
                 keepAwake: panel.keepAwake
                 deviceCaptures: panel.deviceCaptures
@@ -489,6 +493,10 @@ Variants {
 
                 onPopupClosed: function(popup) {
                     bar.popupClosed(popup, panel);
+                }
+
+                onPopupTabChosen: function(popup, tab) {
+                    bar.popupTabChosen(popup, tab, panel);
                 }
 
                 onAudioOutputSelected: function(output) {

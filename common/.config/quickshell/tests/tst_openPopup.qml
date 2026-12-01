@@ -222,4 +222,71 @@ TestCase {
         compare(OpenPopup.pressedWithoutPopup(open, "arch"), open);
         compare(OpenPopup.pressedWithoutPopup(open, "workspaces"), OpenPopup.none);
     }
+
+    // The clock and the pomodoro both open the clock popup, each on its own
+    // tab: the clock on the calendar, the pomodoro on the pomodoro.
+    function test_theClockOpensTheClockPopupOnTheCalendar() {
+        const open = OpenPopup.requested(OpenPopup.none, "clock", leftBar);
+        compare(open.popup, "clock");
+        compare(open.tab, "calendar");
+        compare(open.window, leftBar);
+    }
+
+    function test_thePomodoroOpensTheClockPopupOnThePomodoro() {
+        const open = OpenPopup.requested(OpenPopup.none, "pomodoro", leftBar);
+        compare(open.popup, "clock");
+        compare(open.tab, "pomodoro");
+    }
+
+    function test_clickingTheOtherOwnerSwitchesTabAndKeepsItOpen() {
+        const calendar = OpenPopup.requested(OpenPopup.none, "clock", leftBar);
+        const pomodoro = OpenPopup.requested(calendar, "pomodoro", leftBar);
+        compare(pomodoro.popup, "clock");
+        compare(pomodoro.tab, "pomodoro");
+        compare(pomodoro.window, leftBar);
+        compare(OpenPopup.requested(pomodoro, "clock", leftBar).tab, "calendar");
+    }
+
+    function test_clickingTheOwnerOfTheShownTabClosesIt() {
+        const calendar = OpenPopup.requested(OpenPopup.none, "clock", leftBar);
+        compare(OpenPopup.requested(calendar, "clock", leftBar), OpenPopup.none);
+        const pomodoro = OpenPopup.requested(OpenPopup.none, "pomodoro", leftBar);
+        compare(OpenPopup.requested(pomodoro, "pomodoro", leftBar), OpenPopup.none);
+    }
+
+    // The tab chosen in the popup is the shown one: its owner then closes it.
+    function test_aTabChosenInThePopupIsTheOneItsOwnerCloses() {
+        const calendar = OpenPopup.requested(OpenPopup.none, "clock", leftBar);
+        const chosen = OpenPopup.tabChosen(calendar, "clock", leftBar, "pomodoro");
+        compare(chosen.popup, "clock");
+        compare(chosen.tab, "pomodoro");
+        compare(OpenPopup.requested(chosen, "pomodoro", leftBar), OpenPopup.none);
+        compare(OpenPopup.requested(chosen, "clock", leftBar).tab, "calendar");
+    }
+
+    // A tab chosen in a popup that is no longer open changes nothing.
+    function test_aTabChosenInAPopupNoLongerOpenChangesNothing() {
+        const open = OpenPopup.requested(OpenPopup.none, "battery", leftBar);
+        compare(OpenPopup.tabChosen(open, "clock", leftBar, "pomodoro"), open);
+    }
+
+    function test_theClockPopupOnAnotherBarOpensThereOnTheClickedTab() {
+        const open = OpenPopup.requested(OpenPopup.none, "clock", leftBar);
+        const next = OpenPopup.requested(open, "clock", rightBar);
+        compare(next.window, rightBar);
+        compare(next.tab, "calendar");
+    }
+
+    // Opened without a clicked element (IPC, the focused bar), the clock
+    // popup shows the calendar, so the clock then closes it.
+    function test_theClockPopupOpenedOnTheFocusedBarShowsTheCalendar() {
+        const open = OpenPopup.openedOnFocusedBar(OpenPopup.none, "clock", bars, "AOC");
+        compare(open.popup, "clock");
+        compare(open.tab, "calendar");
+        compare(OpenPopup.requested(open, "clock", rightBar), OpenPopup.none);
+    }
+
+    function test_aPopupWithoutTabsHasNoTab() {
+        compare(OpenPopup.requested(OpenPopup.none, "battery", leftBar).tab, "");
+    }
 }
