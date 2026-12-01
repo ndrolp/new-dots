@@ -1,7 +1,9 @@
 import QtQuick
 import "." as Panels
+import "../bar" as Bar
 import "../../config" as Config
 import "ClockPopupNames.js" as Names
+import "ClockPopupSwitch.js" as ClockPopupSwitch
 import "ClockPopupTabs.js" as ClockPopupTabs
 import "MonthCalendar.js" as MonthCalendar
 
@@ -9,7 +11,12 @@ import "MonthCalendar.js" as MonthCalendar
 // choice of two tabs, the month calendar and the pomodoro. Which tab it
 // shows is kept with which popup is open (OpenPopup.js), so it opens on the
 // clicked element's tab and the element of the shown tab closes it. It takes
-// the shown tab's height, growing or shrinking to it as it switches.
+// the shown tab's height. Switching tabs while open crossfades, as a
+// capsule's contents do (ClockPopupSwitch.js): the old tab fades and shrinks
+// to 0.95 while the popup resizes to the new one (on the capsule's spring
+// inside a capsule, which follows it), and the new one fades and grows in a
+// third of the way through; the tabs are cut to the popup as it resizes.
+// Opening on a tab, or under Reduce motion, it switches at once.
 BarPopup {
     id: root
 
@@ -26,11 +33,14 @@ BarPopup {
     // The tabs, as the segmented choice takes them: the pomodoro's carries
     // its countdown while one is started (ClockPopupTabs.js).
     readonly property var tabs: ClockPopupTabs.tabs(pomodoro, theme)
-    readonly property real shownTabHeight: tab === Names.clockPopup.pomodoro
+    // The tab shown now: the new one from when the crossfade to it starts.
+    readonly property string shownTab: crossfade.shownKey === Names.clockPopup.pomodoro
+        ? Names.clockPopup.pomodoro : Names.clockPopup.calendar
+    readonly property real shownTabHeight: shownTab === Names.clockPopup.pomodoro
         ? pomodoroTab.implicitHeight : calendar.implicitHeight
     // Switching tabs while shown animates; opening doesn't (the reveal covers
-    // it), nor does anything under Reduce motion.
-    readonly property bool animatesHeight: open && reveal === 1 && appearance.motion.long > 0
+    // it), nor does anything under Reduce motion (its timings are 0).
+    readonly property bool switchAnimates: open && reveal === 1
 
     popup: Names.clockPopup.popup
     popupWidth: 320
@@ -42,12 +52,35 @@ BarPopup {
         }
     }
 
-    // The window takes the larger of both tabs for the whole animation; the
-    // surface grows or shrinks inside it.
+    // Resizes to the shown tab: at once unless it animates. The window takes
+    // the larger of both tabs for the whole animation; the surface grows or
+    // shrinks inside it, and a capsule round it follows.
     onShownTabHeightChanged: {
-        if (animatesHeight)
-            heldHeight = Math.max(heldHeight, content.height,
-                tabChoice.height + content.spacing + shownTabHeight);
+        resizing.stop();
+        const spring = ClockPopupSwitch.resize(appearance.motion, inside, tabClip.height, shownTabHeight);
+        if (!switchAnimates || spring.duration <= 0) {
+            tabClip.height = shownTabHeight;
+            heldHeight = 0;
+            return;
+        }
+        heldHeight = Math.max(heldHeight, content.height,
+            tabChoice.height + content.spacing + shownTabHeight);
+        resizing.duration = spring.duration;
+        resizing.easing.type = spring.easing;
+        resizing.easing.overshoot = spring.overshoot;
+        resizing.to = shownTabHeight;
+        resizing.start();
+    }
+
+    NumberAnimation {
+        id: resizing
+
+        target: tabClip
+        property: "height"
+        onRunningChanged: {
+            if (!running)
+                root.heldHeight = 0;
+        }
     }
 
     Config.Theme {
@@ -81,29 +114,29 @@ BarPopup {
             id: tabClip
 
             width: parent.width
-            height: root.shownTabHeight
-            clip: heightAnimation.running
+            // Cut to the popup while it resizes or the tabs crossfade, so
+            // neither tab spills past it.
+            clip: resizing.running || crossfade.changing
+            Component.onCompleted: height = root.shownTabHeight
 
-            Behavior on height {
-                enabled: root.animatesHeight
+            // Crossfades from the tab shown to the one chosen.
+            Bar.CapsuleContentTransition {
+                id: crossfade
 
-                NumberAnimation {
-                    id: heightAnimation
-
-                    onRunningChanged: {
-                        if (!running)
-                            root.heldHeight = 0;
-                    }
-
-                    duration: root.appearance.motion.long
-                    easing.type: root.appearance.motion.easing
-                }
+                key: root.tab
+                motion: ClockPopupSwitch.crossfadeMotion(root.appearance.motion, root.inside,
+                    root.switchAnimates)
             }
 
             Panels.MonthCalendarView {
                 id: calendar
 
-                visible: root.tab === Names.clockPopup.calendar
+                readonly property var look: ClockPopupSwitch.tabLook(Names.clockPopup.calendar,
+                    crossfade.shownKey, crossfade.previousKey, crossfade)
+
+                visible: look.visible
+                opacity: look.opacity
+                scale: look.scale
                 width: parent.width
                 appearance: root.appearance
                 month: root.shownMonth
@@ -115,7 +148,12 @@ BarPopup {
             Panels.PomodoroTab {
                 id: pomodoroTab
 
-                visible: root.tab === Names.clockPopup.pomodoro
+                readonly property var look: ClockPopupSwitch.tabLook(Names.clockPopup.pomodoro,
+                    crossfade.shownKey, crossfade.previousKey, crossfade)
+
+                visible: look.visible
+                opacity: look.opacity
+                scale: look.scale
                 width: parent.width
                 appearance: root.appearance
                 pomodoro: root.pomodoro
