@@ -27,6 +27,8 @@ Item {
     // capsule on (components/bar/CapsuleNotifications.qml); null elsewhere.
     property var capsuleNotifications: null
     property string activePopup: ""
+    // The tab the active popup shows, for a popup with tabs (OpenPopup.js).
+    property string activeTab: ""
     // Which of the app menu's menus its Popup shows (AppMenuPopup.menuId).
     property string appMenuId: ""
     // Where the open popup sits, { popup, edge, start, end, resizing, inside,
@@ -39,6 +41,9 @@ Item {
     // The bar content; places popups at the bar element that opened them.
     property var popupAnchorProvider: null
     signal popupClosed(string popup)
+    // A tab was chosen inside the active popup: whoever keeps which popup is
+    // open sets `activeTab`.
+    signal popupTabChosen(string popup, string tab)
     signal audioOutputSelected(var output)
 
     // A closing popup clears only itself: the next one may have opened already.
@@ -59,7 +64,7 @@ Item {
         systemMonitor: root.systemMonitor
     }
 
-    PomodoroPopup {
+    ClockPopup {
         popups: root
         pomodoro: root.pomodoro
     }

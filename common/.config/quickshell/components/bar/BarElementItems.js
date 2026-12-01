@@ -51,10 +51,10 @@ function itemVisible(element, barElements, status) {
 
 // The bar element a popup opens under, for popups not named after theirs.
 // The control center is the bell's popup, whose saved id stays
-// "notifications".
+// "notifications". The clock popup, which the pomodoro opens too, is named
+// after the clock.
 var popupElements = Object.freeze({
     "system": "systemMonitor",
-    "pomodoro": "clock",
     [Names.controlCenter.popup]: "notifications"
 });
 

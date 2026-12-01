@@ -100,6 +100,7 @@ Scope {
         configOpen: root.settings.shown
         activePopup: root.openPopup.popup
         activePopupWindow: root.openPopup.window
+        activePopupTab: root.openPopup.tab || ""
         monitors: root.monitors
         pomodoro: root.pomodoro
         notificationHistory: root.notificationHistory
@@ -140,6 +141,11 @@ Scope {
 
         onPopupClosed: function(popup, panelWindow) {
             root.openPopup = OpenPopup.closed(root.openPopup, popup, panelWindow);
+        }
+
+        // A tab was chosen inside the open popup (the clock popup's).
+        onPopupTabChosen: function(popup, tab, panelWindow) {
+            root.openPopup = OpenPopup.tabChosen(root.openPopup, popup, panelWindow, tab);
         }
 
         onAudioOutputSelected: function(output) {
