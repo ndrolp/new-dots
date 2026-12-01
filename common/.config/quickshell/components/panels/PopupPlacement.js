@@ -21,6 +21,27 @@ function inside(bar) {
     return BarProfileModel.capsule(bar);
 }
 
+// The panels that open inside a capsule in place of full-screen ones: they
+// keep their own size there.
+var ownSizePanels = Object.freeze(["launcher", "unifiedSearch", "quickSearch", "wallpapers",
+    "colorschemes", "clipboard", "powerMenu", "settings", "audioOutputs"]);
+
+// The narrowest a popup inside a capsule gets.
+var insideMinimumWidth = 320;
+
+// How wide a popup's window is. Outside a capsule, its own `popupWidth`.
+// Inside one, every popup but the ownSizePanels is exactly as wide as the
+// capsule's expanded row, `expandedRowWidth` (0 while none has been seen,
+// when the row at rest, `restingRowWidth`, stands in), never under
+// insideMinimumWidth: the capsule keeps one width and only grows downward.
+// Takes { popup, popupWidth, inside, expandedRowWidth, restingRowWidth }.
+function width(given) {
+    if (!given.inside || ownSizePanels.indexOf(given.popup) !== -1)
+        return given.popupWidth;
+    const row = given.expandedRowWidth > 0 ? given.expandedRowWidth : given.restingRowWidth;
+    return Math.max(insideMinimumWidth, row || 0);
+}
+
 // A popup inside a capsule placed as one floating right past the capsule's
 // row, with no gap, and centred on the row whatever element opened it.
 function insidePlacement(placement) {

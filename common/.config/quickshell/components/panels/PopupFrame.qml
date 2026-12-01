@@ -39,11 +39,18 @@ PopupWindow {
         height: anchorProvider.capsulePlace.height
     } : null
     // The popup's own width; each popup sets it. The window is as wide, except
-    // inside a capsule whose row is wider: there the popup stretches to the
-    // row, seamless, so the capsule round it leaves no room beside it.
+    // inside a capsule (PopupPlacement.width): there every popup but the big
+    // panels takes the width of the capsule's expanded row, never under 320
+    // px, so the capsule keeps one width and only grows downward; a popup's
+    // contents fill whatever width it gets.
     property real popupWidth: 300
-    readonly property real fittedWidth: inside && capsule !== null
-        ? Math.max(popupWidth, capsule.width) : popupWidth
+    readonly property real fittedWidth: PopupPlacement.width({
+        popup: popup,
+        popupWidth: popupWidth,
+        inside: inside && capsule !== null,
+        expandedRowWidth: anchorProvider ? anchorProvider.capsuleExpandedRowWidth || 0 : 0,
+        restingRowWidth: capsule !== null ? capsule.width : 0
+    })
     // Room around a floating surface inside the window.
     readonly property real inset: 12
     // How far the curved corners joining an attached popup to the bar reach.
