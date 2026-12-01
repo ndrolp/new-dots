@@ -886,7 +886,8 @@ Item {
         }
     }
 
-    // The clock opens the pomodoro's popup, where a pomodoro is started.
+    // The clock opens the clock popup on its calendar; a pomodoro is started
+    // from its Pomodoro tab.
     Rectangle {
         id: clockButton
 
@@ -973,7 +974,7 @@ Item {
                 anchors.centerIn: parent
                 appearance: root.appearance
                 icon: "󰔟"
-                iconColor: root.pomodoro.running ? theme.green : theme.textMuted
+                iconColor: PomodoroRing.countdownColor(root.pomodoro.running, theme)
                 iconSize: pomodoroItem.sizes.iconSize
                 valueSize: pomodoroItem.sizes.textSize
                 value: root.pomodoro.remainingLabel
