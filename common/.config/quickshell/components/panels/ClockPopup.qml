@@ -1,5 +1,7 @@
 import QtQuick
 import "." as Panels
+import "../../config" as Config
+import "ClockPopupTabs.js" as ClockPopupTabs
 import "MonthCalendar.js" as MonthCalendar
 
 // The clock popup, which both the clock and the pomodoro open: a segmented
@@ -19,11 +21,9 @@ BarPopup {
     property var shownMonth: MonthCalendar.current(new Date())
     // Today, for the calendar's highlight: kept current while open.
     property date today: new Date()
-    // The tabs, as the segmented choice takes them.
-    readonly property var tabs: [
-        { label: "Calendar", value: "calendar" },
-        { label: "Pomodoro", value: "pomodoro" }
-    ]
+    // The tabs, as the segmented choice takes them: the pomodoro's carries
+    // its countdown while one is started (ClockPopupTabs.js).
+    readonly property var tabs: ClockPopupTabs.tabs(pomodoro, theme)
     readonly property real shownTabHeight: tab === "pomodoro"
         ? pomodoroTab.implicitHeight : calendar.implicitHeight
     // Switching tabs while shown animates; opening doesn't (the reveal covers
@@ -46,6 +46,10 @@ BarPopup {
         if (animatesHeight)
             heldHeight = Math.max(heldHeight, content.height,
                 tabChoice.height + content.spacing + shownTabHeight);
+    }
+
+    Config.Theme {
+        id: theme
     }
 
     Timer {
