@@ -3,6 +3,7 @@ import Quickshell.Services.Pipewire
 import QtQuick
 import "." as Panels
 import "AudioDevices.js" as AudioDevices
+import "AudioPopupNames.js" as Names
 import "AppStreams.js" as AppStreams
 import "AudioVolume.js" as AudioVolume
 import "InputMeter.js" as InputMeter
@@ -19,7 +20,7 @@ BarPopup {
     id: root
 
     // The tab shown: Output each time it opens.
-    property string tab: "output"
+    property string tab: Names.audioPopup.defaultTab
     readonly property var outputs: AudioDevices.outputs(Pipewire.nodes.values)
     readonly property var inputs: AudioDevices.inputs(Pipewire.nodes.values)
     // The links between nodes, and whether each is active (a paused
@@ -34,12 +35,12 @@ BarPopup {
     // choice, and about the surface's padding and the room round it.
     readonly property real pinnedHeight: inset * 4 + body.choiceHeight
 
-    popup: "audio"
+    popup: Names.audioPopup.popup
     popupWidth: 440
 
     onOpenChanged: {
         if (open)
-            tab = "output";
+            tab = Names.audioPopup.defaultTab;
     }
 
     // Binds the nodes, so their names, media classes, volumes and the
@@ -58,14 +59,14 @@ BarPopup {
 
         frame: root
         tabs: [
-            { label: "Output", value: "output" },
-            { label: "Input", value: "input" }
+            { label: "Output", value: Names.audioPopup.output },
+            { label: "Input", value: Names.audioPopup.input }
         ]
         tab: root.tab
         onChosen: tab => root.tab = tab
 
         Panels.PopupTabPage {
-            tab: "output"
+            tab: Names.audioPopup.output
 
             Panels.AudioDeviceTab {
                 appearance: root.appearance
@@ -98,7 +99,7 @@ BarPopup {
         Panels.PopupTabPage {
             id: inputPage
 
-            tab: "input"
+            tab: Names.audioPopup.input
 
             // Reads the audio input's peaks for the meter, only while this
             // tab is shown in the open popup and the input isn't muted; it
