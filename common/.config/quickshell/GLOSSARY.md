@@ -101,6 +101,10 @@ _Avoid_: Menu, dropdown, status popup
 El popup que abren tanto el reloj como el pomodoro. Tiene dos pestañas, el *month calendar* y el pomodoro, elegidas con un control segmentado arriba; se abre en la del elemento pulsado (el reloj en el calendario, el pomodoro en el pomodoro) y no recuerda la última. Con el popup abierto, pulsar el otro de los dos lo lleva a su pestaña sin cerrarlo, y pulsar el de la pestaña que se ve lo cierra. Mientras hay un pomodoro empezado, la pestaña del pomodoro lleva su cuenta atrás (en verde corriendo, en el color de subtexto en pausa). El popup toma la altura de la pestaña que muestra, y cambiar de pestaña no cambia el mes que se estaba mirando. Cambiar de pestaña con el popup abierto hace un fundido cruzado como el contenido de la cápsula: la pestaña que sale se desvanece y encoge a 0,95 mientras el popup se ajusta a la nueva (dentro de la cápsula, con el muelle de la cápsula), y la nueva no aparece de golpe sino que crece de 0,95 a 1 empezando a un tercio de ese movimiento, sin salirse nunca del popup. Al abrirlo en una pestaña, o con *Reduce motion*, el cambio es instantáneo. Dentro de la cápsula la pestaña del pomodoro es la vista de anillo; fuera, los controles de siempre.
 _Avoid_: Pomodoro popup, popup del calendario
 
+**Audio popup** (popup del audio):
+El popup que abre el bar element de audio. Tiene dos pestañas, *Output* e *Input*, elegidas con un control segmentado arriba como en el clock popup, con el mismo fundido cruzado al cambiar; se abre siempre en *Output* y no recuerda la última. Cada pestaña lleva, de arriba abajo, el volumen de la audio output o input actual (de 0 a 100%, silenciada al pulsar su icono, y entonces «Muted» en gris), la lista de audio outputs o inputs para elegir la actual, y los app streams que suenan o graban, cada uno con su icono, su nombre, su volumen y su silencio; sin ninguno, «No apps playing» o «No apps recording». En *Input*, bajo el volumen, un medidor fino muestra en vivo lo que capta la audio input, solo mientras esa pestaña se ve y no está silenciada; silenciada, vacío y en gris. *Output* no tiene medidor. Elegir una audio output o input no cierra el popup; elegir una output o cambiar su volumen es un change event, como siempre; elegir una input o cambiar su volumen, no. No envía un app stream a otra output.
+_Avoid_: Popup de volumen, mezclador, mixer
+
 **Month calendar** (calendario del mes):
 La cuadrícula de un mes en el clock popup: el mes y el año, las iniciales de los días y seis semanas fijas que empiezan el día que dice el idioma del sistema, con los días de los meses vecinos atenuados y hoy resaltado. Se cambia de mes con las flechas o la rueda, y pulsar el título vuelve al mes actual. Cada vez que se abre el popup muestra el mes actual. Solo se mira: los días no se pulsan y no hay eventos.
 _Avoid_: Calendario (a secas, que es el desktop widget), calendar popup
@@ -195,6 +199,14 @@ _Avoid_: Keymap, lista de atajos, ayuda de teclado
 **Audio output** (salida de audio):
 Un destino al que se puede enviar el sonido del sistema: auriculares, altavoces, un monitor por HDMI/DisplayPort, unos cascos inalámbricos… Se nombra por su apodo corto (el monitor conectado, el modelo de los cascos), no por la descripción larga de la tarjeta de sonido; el puerto (HDMI / DisplayPort 1, Analog Stereo) es información secundaria.
 _Avoid_: Sink, dispositivo, device
+
+**Audio input** (entrada de audio):
+Una fuente de la que el sistema graba el sonido: el micrófono del portátil, uno USB, el de unos cascos, o una virtual como la de un filtro de ruido. Se nombra como una audio output, por su apodo corto y no por la descripción larga de la tarjeta de sonido. El tile del control center que la silencia se sigue llamando *Mic*.
+_Avoid_: Source, mic (para el dispositivo), dispositivo, device
+
+**App stream** (stream de app):
+El sonido que una app reproduce o graba, contado una sola vez por app aunque abra varios (Firefox con tres pestañas sonando es un solo app stream). Solo existe mientras está enlazado a una audio output o a una audio input; un reproductor en pausa con su stream parado no cuenta, ni nada que lea la propia shell (cava, el medidor de la audio input). Su volumen y su silencio son suyos y no cambian los de la audio output o input.
+_Avoid_: Sink input, source output, client, canal
 
 **Settings panel** (panel de ajustes):
 La ventana que se abre desde la shell para editar toda su configuración, dividida en secciones. Al abrirse, o al pasar a la barra de otro monitor, edita el bar profile que dibuja esa barra, salvo que el perfil editado tenga cambios sin guardar: entonces sigue con él. No es un popup: no pertenece a ningún bar element. En un monitor con cápsula se abre dentro de ella, como el lanzador o el portapapeles; con cualquier otro estilo de barra se abre centrada en la pantalla. Su búsqueda encuentra secciones y ajustes sueltos por su nombre (solo los que el estilo de barra del perfil editado usa); cada ajuste encontrado aparece bajo su sección en la barra lateral, y al elegirlo se abre la sección, se desplaza hasta él y se resalta un momento.
