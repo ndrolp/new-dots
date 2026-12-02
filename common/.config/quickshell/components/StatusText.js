@@ -1,7 +1,7 @@
 .pragma library
 
 // What the popups and the bar elements show for the media position, audio
-// outputs, Wi-Fi, the battery, the network connection and the system tray:
+// outputs and inputs, Wi-Fi, the battery, the network connection and the system tray:
 // pure logic, no
 // Quickshell. Quickshell objects are read only through their plain
 // properties, so tests pass plain objects in their place.
@@ -32,6 +32,18 @@ function audioOutputIcon(output) {
     if (description.includes("bluetooth"))
         return "󰂯";
     return "󰓃";
+}
+
+// The icon of an audio input (a Pipewire source), guessed from its
+// description: a headset's microphone, a Bluetooth one, else a microphone.
+function audioInputIcon(input) {
+    const description = String(input.description || "").toLowerCase();
+
+    if (description.includes("headphone") || description.includes("headset"))
+        return "󰋎";
+    if (description.includes("bluetooth"))
+        return "󰂯";
+    return "󰍬";
 }
 
 // The Wi-Fi glyphs by signal, from no bars to four. Codepoints, as the glyphs

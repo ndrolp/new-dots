@@ -90,6 +90,19 @@ TestCase {
             { microphone: [], camera: [] });
     }
 
+    // The audio popup's input meter (Quickshell's PwNodePeakMonitor), with
+    // the properties its stream sets: no application binary on the node, a
+    // monitor all the same.
+    function test_theAudioPopupsInputMeterDoesNotUseTheMicrophone() {
+        const peakMonitor = { id: 180, isStream: true, properties: { "media.class": "Stream/Input/Audio",
+            "node.name": "quickshell-peak-monitor", "media.name": "Peak detect",
+            "media.category": "Monitor", "application.name": "Quickshell Peak Detect",
+            "stream.monitor": "true" } };
+
+        compare(PrivacyIndicator.captures([mic, peakMonitor], [{ source: 67, target: 180 }]),
+            { microphone: [], camera: [] });
+    }
+
     // A flag PipeWire sets to "false" doesn't make a recording a monitor.
     function test_aMonitoringFlagSetToFalseStillRecords() {
         const properties = { "media.class": "Stream/Input/Audio", "application.name": "Discord",

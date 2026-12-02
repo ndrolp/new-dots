@@ -147,7 +147,7 @@ Item {
                     font.pixelSize: root.appearance.textSize + 3
                 }
 
-                Panels.AudioOutputName {
+                Panels.AudioDeviceName {
                     id: outputName
 
                     anchors.left: sinkIcon.right
@@ -156,7 +156,7 @@ Item {
                     anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     appearance: root.appearance
-                    output: sinkTile.sink
+                    device: sinkTile.sink
                     highlighted: sinkTile.active
                 }
 

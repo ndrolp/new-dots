@@ -48,7 +48,8 @@ first frames (`PopupWarmUp.qml`), what a popup's focus grab holds
 (`BarPopupCloser.qml`), and that the settings button's press leaves the settings panel inside
 a capsule to its own click (`OpenPopup.pressedWithoutPopup`), the shared popup parts (`PopupTitle`,
 `PopupHeader`, `PopupRow`…), the control center's tiles and sliders,
-active, muted, disabled and icon-only (`ControlTile.qml`, `ControlSlider.qml`;
+active, muted, disabled and icon-only, and a slider's icon tapped only where it
+is tappable (`ControlTile.qml`, `ControlSlider.qml`;
 `ControlCenterBody.qml` itself needs Quickshell's services and isn't tested
 here), the control center's collapsed and expanded stages: the stage each
 way of opening it asks for, the chevron and the drag on its handle, and
@@ -103,11 +104,28 @@ the parts they are built from, `DesktopWidgetsMonitorSettings.qml`,
 and the settings panel sections built from them, among
 them the four Bar positions and the zone names of a side bar, which keep their
 saved keys, the bar style as one choice of every style the profile model lists, and the Bar section as one scroll of cards in order (Profile, Style, Bar, Groups, Elements, and Capsule only for a capsule), each with only the settings the bar uses on the edited profile's bar style, shown or hidden as soon as the style changes and a card with none of them hidden whole (`tst_barSettingStyles.qml` covers which settings each bar style shows, `BarProfileModel.barSettingShown`), no workspace bar padding (nothing on the bar reads it), Edge margin (stored under `transparentBarTopMargin`) keeping its stored value, and searching its card names landing on it (`BarSettings.qml`, `BarSizeStyleSettings.qml`, `BarElementsSettings.qml`, `ConfigPanel.qml`), the Bluetooth device list and turning Bluetooth
-on (`BluetoothDevices.js`, `BluetoothPower.js`), how an audio output is named
-(`AudioOutputs.js`), how the volume is shown as text
-(`components/VolumeText.js`), that a share or level is held between 0 and 1
+on (`BluetoothDevices.js`, `BluetoothPower.js`), how an audio output or
+input is named (`AudioDeviceNames.js`), what a PipeWire node is: an audio
+output, an audio input (a virtual one too) or an app's own stream, never
+what the shell reads (`components/AudioNodes.js`, which the audio popup and
+the privacy indicator share), which of them the audio popup lists as audio
+outputs and audio inputs (`AudioDevices.js`), how tall a tab's list grows
+before it scrolls, within 60% of the screen (`AudioTabLayout.js`), when the
+Input tab's meter listens: shown, open and not muted (`InputMeter.js`),
+setting a volume unmuted and muting, the same for a device's one audio and
+an app's streams, muted only once all are (`AudioVolume.js`), an
+audio popup tab's level, "Muted" in grey, mute on its icon, the Input tab's
+meter filled to the input's peak, its track empty and grey while muted, choosing a
+device and its list scrolling under the level and the meter
+(`AudioDeviceTab.qml`; the popup itself, its names (`AudioPopupNames.js`)
+and its PwNodePeakMonitor need Quickshell's Pipewire),
+which app streams a tab lists, one per app, only linked and playing, never
+the shell's own, and an app's volume and mute read from all its streams
+(`AppStreams.js`), and their rows, "No apps playing" without any
+(`AppStreamList.qml`), how the volume is shown as text, and a level as its
+percentage or "Muted" (`components/VolumeText.js`), that a share or level is held between 0 and 1
 (`components/Clamp.js`, `tst_clamp.qml`), what the popups and bar elements show for the
-media position, audio outputs, Wi-Fi, the battery and the network
+media position, audio outputs and inputs, Wi-Fi, the battery and the network
 and how a value stands on a side bar (`components/StatusText.js`) and what the audio bar element shows and how
 wide it is (`components/bar/AudioLevel.qml`), how scrolling turns into
 steps, at most one per wheel notch or touchpad gesture, its momentum and a
@@ -401,11 +419,15 @@ which tab of the clock popup the clock and the pomodoro open, switch to or
 close it from (`modules/OpenPopup.js`), its Pomodoro tab carrying the
 countdown while one is started, green running and muted paused
 (`components/panels/ClockPopupTabs.js`; a segmented choice's option can
-colour its own text, `SettingsChoice.qml`), switching its tabs: the old tab fading
+colour its own text, `SettingsChoice.qml`), switching the tabs of a tabbed
+popup like it: the tab asked for shown, or its first, the old tab fading
 out while the popup resizes (on the capsule's spring inside a capsule) and
 the new one fading in a third of the way through, at once while opening or
-under Reduce motion (`components/panels/ClockPopupSwitch.js`,
-`tst_clockPopupSwitch.qml`), the clock popup's month calendar: six weeks from
+under Reduce motion (`components/panels/PopupTabSwitch.js`,
+`tst_popupTabSwitch.qml`), and the tabbed body a popup declares its tabs
+and pages in, taking the shown page's height and holding the popup's while
+it resizes (`components/panels/TabbedPopupBody.qml`, `PopupTabPage.qml`,
+`tst_tabbedPopupBody.qml`), the clock popup's month calendar: six weeks from
 the locale's first day of the week, the neighbouring months' days and today
 (`components/panels/MonthCalendar.js`, `tst_monthCalendar.qml`), where the settings panel opens: inside the capsule of the bar it is
 asked from, or of the focused monitor's for IPC and other panels, centered on any other bar and

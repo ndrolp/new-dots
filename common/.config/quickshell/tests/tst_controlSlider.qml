@@ -11,6 +11,8 @@ TestCase {
     name: "ControlSlider"
     width: 400
     height: 400
+    // Clicks reach only what is shown.
+    visible: true
     when: windowShown
 
     Config.Theme {
@@ -68,6 +70,32 @@ TestCase {
 
         item.valueText = "Muted";
         verify(textOf(item, "Muted") !== null);
+    }
+
+    // The audio popup's levels mute by clicking their icon: only the icon,
+    // not the label, and only on a slider whose icon is tappable.
+    function test_clickingATappableIconAsksForIt() {
+        const item = make({ iconTappable: true });
+        const tapped = createTemporaryObject(signalSpy, this, { target: item, signalName: "iconTapped" });
+
+        mouseClick(item, 4, 6);
+        compare(tapped.count, 1);
+        mouseClick(item, 80, 6);
+        compare(tapped.count, 1);
+    }
+
+    function test_anIconIsNotTappableUnlessSaid() {
+        const item = make();
+        const tapped = createTemporaryObject(signalSpy, this, { target: item, signalName: "iconTapped" });
+
+        mouseClick(item, 4, 6);
+        compare(tapped.count, 0);
+    }
+
+    Component {
+        id: signalSpy
+
+        SignalSpy {}
     }
 
     function test_aSliderKeepsItsValueWithinItsRange() {

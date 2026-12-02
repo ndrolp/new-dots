@@ -4,7 +4,8 @@ import "../../config" as Config
 import "." as Panels
 
 // A slider of the control center: its icon and label, its value on the
-// right, over a track filled in its color up to the value.
+// right, over a track filled in its color up to the value. A tappable icon
+// (the audio popup's levels mute on it) asks for it with `iconTapped`.
 Column {
     id: control
 
@@ -13,11 +14,13 @@ Column {
     required property string icon
     required property color accentColor
     property string valueText: ""
+    property bool iconTappable: false
     property alias from: slider.from
     property alias to: slider.to
     property alias value: slider.value
 
     signal adjusted(real position)
+    signal iconTapped()
 
     spacing: 4
 
@@ -34,9 +37,32 @@ Column {
 
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            text: control.icon + "  " + control.label
+            text: control.icon !== "" ? control.icon + "  " + control.label : control.label
             color: sliderTheme.text
             font.pixelSize: control.appearance.textSize - 1
+        }
+
+        // The icon at the start of the label, where a tappable one is tapped.
+        Item {
+            anchors.left: parent.left
+            width: iconWidth.advanceWidth
+            height: parent.height
+            visible: control.iconTappable
+
+            TextMetrics {
+                id: iconWidth
+
+                font: sliderLabel.font
+                text: control.icon
+            }
+
+            HoverHandler {
+                cursorShape: Qt.PointingHandCursor
+            }
+
+            TapHandler {
+                onTapped: control.iconTapped()
+            }
         }
 
         PopupLabel {

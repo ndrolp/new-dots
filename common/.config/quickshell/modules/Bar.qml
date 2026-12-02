@@ -152,6 +152,10 @@ Scope {
             root.osd.showAudioOutput(output);
         }
 
+        onAudioOutputVolumeAdjusted: function(volume, muted) {
+            root.osd.showVolume(volume, muted);
+        }
+
         onNotificationsReleased: function(notifications) {
             root.capsuleNotificationsReleased(notifications);
         }

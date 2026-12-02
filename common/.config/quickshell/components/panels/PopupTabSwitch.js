@@ -1,11 +1,20 @@
 .pragma library
 .import "../bar/CapsuleMotion.js" as CapsuleMotion
 
-// Switching tabs in the clock popup (ClockPopup.qml): the tab switched from
-// fades out and shrinks to 0.95 while the popup resizes to the new tab, and
-// the new one fades and grows in from 0.95 a third of the way through, as a
-// capsule's contents crossfade (CapsuleContentTransition.qml runs it). Pure,
-// no Quickshell.
+// Switching tabs in a tabbed popup (TabbedPopupBody.qml, which the clock
+// popup is built on): the tab switched from fades out and shrinks to 0.95
+// while the popup resizes to the new tab, and the new one fades and grows in
+// from 0.95 a third of the way through, as a capsule's contents crossfade
+// (CapsuleContentTransition.qml runs it). Pure, no Quickshell.
+
+// The tab a popup shows when tab `asked` is asked for: that one if `tabs`
+// (its segmented choice's options, { label, value }) has it, its first tab
+// otherwise, or "" without tabs.
+function shownTab(asked, tabs) {
+    if (tabs.some(tab => tab.value === asked))
+        return asked;
+    return tabs.length > 0 ? tabs[0].value : "";
+}
 
 // How tab `tab` looks, { visible, opacity, scale }, with `shownTab` the tab
 // switched to and `previousTab` the one fading out (or null), from
