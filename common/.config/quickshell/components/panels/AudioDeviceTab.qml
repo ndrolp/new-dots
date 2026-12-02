@@ -3,6 +3,7 @@ import "../../config" as Config
 import "." as Panels
 import "AudioDevices.js" as AudioDevices
 import "AudioOutputs.js" as AudioOutputs
+import "../Clamp.js" as Clamp
 import "../VolumeText.js" as VolumeText
 
 // One tab of the audio popup, the audio outputs' or the audio inputs': the
@@ -71,26 +72,29 @@ Column {
         onIconTapped: tab.muteToggled()
     }
 
-    // The meter: a thin track filled up to the input's peak, empty and grey
-    // while the input is muted.
+    // The meter: a thin track filled up to the input's peak; while the input
+    // is muted (or there is none) the track is empty and greyed out.
     Rectangle {
         id: meter
 
         objectName: "meter"
+        readonly property bool muted: !tab.audio || tab.audio.muted
+
         visible: tab.metered
         width: parent.width
         height: 4
         radius: 2
-        color: theme.backgroundSecondary
+        color: muted ? theme.textMuted : theme.backgroundSecondary
+        opacity: muted ? 0.4 : 1
 
         Rectangle {
             objectName: "meterFill"
-            readonly property bool muted: !tab.audio || tab.audio.muted
 
-            width: muted ? 0 : parent.width * Math.max(0, Math.min(1, tab.meterLevel))
+            visible: !meter.muted
+            width: meter.muted ? 0 : parent.width * Clamp.unit(tab.meterLevel)
             height: parent.height
             radius: parent.radius
-            color: muted ? theme.textMuted : theme.blue
+            color: theme.blue
         }
     }
 
