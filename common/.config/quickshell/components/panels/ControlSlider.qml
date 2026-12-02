@@ -37,7 +37,7 @@ Column {
 
             anchors.left: parent.left
             anchors.verticalCenter: parent.verticalCenter
-            text: control.icon + "  " + control.label
+            text: control.icon !== "" ? control.icon + "  " + control.label : control.label
             color: sliderTheme.text
             font.pixelSize: control.appearance.textSize - 1
         }
