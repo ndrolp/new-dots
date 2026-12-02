@@ -1,8 +1,8 @@
 import QtQuick
 import "../../config" as Config
 import "." as Panels
-import "AudioDevices.js" as AudioDevices
-import "AudioOutputs.js" as AudioOutputs
+import "AudioDeviceNames.js" as AudioDeviceNames
+import "AudioTabLayout.js" as AudioTabLayout
 import "../Clamp.js" as Clamp
 import "../VolumeText.js" as VolumeText
 
@@ -13,7 +13,7 @@ import "../VolumeText.js" as VolumeText
 // choose the current one from, the current one in the accent, then the app
 // streams using them (AppStreamList.qml). The level and the meter stay
 // pinned at the top; the list, apps included, grows until the popup is as
-// tall as AudioDevices.listHeight lets it, then scrolls.
+// tall as AudioTabLayout.listHeight lets it, then scrolls.
 Column {
     id: tab
 
@@ -59,7 +59,7 @@ Column {
 
         width: parent.width
         appearance: tab.appearance
-        label: tab.current ? AudioOutputs.label(tab.current) : tab.noneText
+        label: tab.current ? AudioDeviceNames.label(tab.current) : tab.noneText
         icon: tab.audio && tab.audio.muted ? tab.mutedIcon : tab.icon
         accentColor: theme.blue
         valueText: tab.audio ? VolumeText.level(tab.audio.volume, tab.audio.muted) : ""
@@ -100,7 +100,7 @@ Column {
 
     Flickable {
         width: parent.width
-        height: AudioDevices.listHeight(deviceRows.implicitHeight, tab.screenHeight,
+        height: AudioTabLayout.listHeight(deviceRows.implicitHeight, tab.screenHeight,
             tab.pinnedHeight + level.height + tab.spacing
                 + (tab.metered ? meter.height + tab.spacing : 0))
         contentWidth: width
@@ -145,7 +145,7 @@ Column {
                         font.pixelSize: 16
                     }
 
-                    Panels.AudioOutputName {
+                    Panels.AudioDeviceName {
                         id: deviceName
 
                         anchors.left: deviceIconLabel.right
@@ -154,7 +154,7 @@ Column {
                         anchors.rightMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
                         appearance: tab.appearance
-                        output: modelData
+                        device: modelData
                         highlighted: parent.selected
                         labelSize: tab.appearance.textSize - 1
                     }

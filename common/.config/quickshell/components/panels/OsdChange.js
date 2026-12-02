@@ -1,5 +1,5 @@
 .pragma library
-.import "AudioOutputs.js" as AudioOutputs
+.import "AudioDeviceNames.js" as AudioDeviceNames
 .import "BluetoothDevices.js" as BluetoothDevices
 .import "../../services/KeepAwakeState.js" as KeepAwakeState
 .import "../StatusText.js" as StatusText
@@ -27,7 +27,7 @@ function capsLock(on) {
 
 // The audio output chosen, a PwNode or anything with its naming fields.
 function audioOutput(output) {
-    const label = AudioOutputs.label(output);
+    const label = AudioDeviceNames.label(output);
     return {
         kind: "audioOutput",
         name: label !== "" ? label : "Audio output",

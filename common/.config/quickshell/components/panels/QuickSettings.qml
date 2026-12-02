@@ -8,7 +8,7 @@ import Quickshell.Wayland
 import QtQuick
 import QtQuick.Controls
 import "../../config" as Config
-import "AudioOutputs.js" as AudioOutputs
+import "AudioDeviceNames.js" as AudioDeviceNames
 import "../VolumeText.js" as VolumeText
 
 Variants {
@@ -106,7 +106,7 @@ Variants {
         function actions() {
             const volume = audio ? VolumeText.percentage(audio.volume) : "Unavailable";
             const output = Pipewire.defaultAudioSink
-                ? (AudioOutputs.label(Pipewire.defaultAudioSink) || "Default output") : "Unavailable";
+                ? (AudioDeviceNames.label(Pipewire.defaultAudioSink) || "Default output") : "Unavailable";
             const bluetooth = bluetoothAdapter ? (bluetoothAdapter.enabled ? "On" : "Off")
                 : "Unavailable";
             const brightnessText = brightnessAvailable ? Math.round(brightness * 100) + "%"

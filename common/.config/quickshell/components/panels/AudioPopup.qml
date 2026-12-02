@@ -5,6 +5,7 @@ import "." as Panels
 import "AudioDevices.js" as AudioDevices
 import "AppStreams.js" as AppStreams
 import "AudioVolume.js" as AudioVolume
+import "InputMeter.js" as InputMeter
 import "../StatusText.js" as StatusText
 
 // The audio popup: a tabbed popup (TabbedPopupBody.qml) of two tabs, Output
@@ -107,7 +108,7 @@ BarPopup {
                 id: inputPeak
 
                 node: Pipewire.defaultAudioSource
-                enabled: AudioDevices.meterListens(inputPage.shown, root.open, Pipewire.defaultAudioSource)
+                enabled: InputMeter.listens(inputPage.shown, root.open, Pipewire.defaultAudioSource)
             }
 
             Panels.AudioDeviceTab {

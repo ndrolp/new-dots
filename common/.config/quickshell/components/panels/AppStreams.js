@@ -1,4 +1,5 @@
 .pragma library
+.import "../AudioNodes.js" as AudioNodes
 .import "../bar/PrivacyIndicator.js" as PrivacyIndicator
 .import "AudioVolume.js" as AudioVolume
 
@@ -11,19 +12,19 @@
 
 // The apps playing on an audio output: their streams linked into one.
 function playing(nodes, links) {
-    return apps(nodes, links, link => ({ stream: link.source, device: link.target }), isOutput);
+    return apps(nodes, links, link => ({ stream: link.source, device: link.target }), AudioNodes.isOutput);
 }
 
 // The apps recording from an audio input: their streams linked out of one,
 // a noise filter's virtual input too.
 function recording(nodes, links) {
-    return apps(nodes, links, link => ({ stream: link.target, device: link.source }),
-        node => PrivacyIndicator.deviceKind(node) === "microphone");
+    return apps(nodes, links, link => ({ stream: link.target, device: link.source }), AudioNodes.isInput);
 }
 
-// The apps whose streams have an active link with a device `isDevice`
-// takes, `ends` telling a link's stream from its device. A paused player
-// keeps its stream linked, its links no longer active.
+// The apps whose own streams (AudioNodes.isAppStream, so never what the
+// shell reads) have an active link with a device `isDevice` takes, `ends`
+// telling a link's stream from its device. A paused player keeps its stream
+// linked, its links no longer active.
 function apps(nodes, links, ends, isDevice) {
     const byId = {};
     (nodes || []).forEach(node => {
@@ -37,7 +38,7 @@ function apps(nodes, links, ends, isDevice) {
         const pair = ends(link);
         const stream = byId[pair.stream];
         const device = byId[pair.device];
-        if (!link.active || !stream || !device || !isAppStream(stream) || !isDevice(device))
+        if (!link.active || !stream || !device || !AudioNodes.isAppStream(stream) || !isDevice(device))
             return;
 
         const key = appKey(stream);
@@ -53,25 +54,6 @@ function apps(nodes, links, ends, isDevice) {
             byKey[key].streams.push(stream);
     });
     return found;
-}
-
-// The node name of the stream Quickshell's peak monitor (the input meter)
-// opens.
-const peakMonitorName = "quickshell-peak-monitor";
-
-// An app's own stream, not one the shell reads: what the privacy indicator
-// counts as recording (no cava, no level meter, no filter chain's half,
-// nothing the shell runs), and never the input meter, flagged or not.
-function isAppStream(node) {
-    return PrivacyIndicator.isRecording(node)
-        && (node.properties || {})["node.name"] !== peakMonitorName;
-}
-
-// An audio output: a sink that is a device (a virtual one too), not a
-// stream.
-function isOutput(node) {
-    const mediaClass = String((node.properties || {})["media.class"] || "");
-    return !node.isStream && mediaClass.startsWith("Audio/Sink");
 }
 
 // What makes streams one app's: its binary, else its name, else the
