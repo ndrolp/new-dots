@@ -62,7 +62,7 @@ Column {
         label: tab.current ? AudioOutputs.label(tab.current) : tab.noneText
         icon: tab.audio && tab.audio.muted ? tab.mutedIcon : tab.icon
         accentColor: theme.blue
-        valueText: !tab.audio ? "" : tab.audio.muted ? "Muted" : VolumeText.percentage(tab.audio.volume)
+        valueText: tab.audio ? VolumeText.level(tab.audio.volume, tab.audio.muted) : ""
         iconTappable: tab.audio !== null
         enabled: tab.audio !== null
         from: 0

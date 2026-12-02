@@ -172,29 +172,11 @@ TestCase {
         verify(AppStreams.muted(app([[0.3, true], [0.8, true]])));
     }
 
-    function test_movingAnAppsSliderSetsEveryStreamUnmuted() {
-        const chromeApp = app([[0.3, true], [0.8, false]]);
-        AppStreams.setVolume(chromeApp, 0.5);
-
-        compare(chromeApp.streams.map(stream => stream.audio.volume), [0.5, 0.5]);
-        compare(chromeApp.streams.map(stream => stream.audio.muted), [false, false]);
-    }
-
-    function test_mutingAnAppMutesEveryStreamAndUnmutingUnmutesThem() {
-        const chromeApp = app([[0.3, true], [0.8, false]]);
-        AppStreams.toggleMuted(chromeApp);
-        compare(chromeApp.streams.map(stream => stream.audio.muted), [true, true]);
-
-        AppStreams.toggleMuted(chromeApp);
-        compare(chromeApp.streams.map(stream => stream.audio.muted), [false, false]);
-    }
-
     // A stream not bound yet has no audio: it is left out until it is.
     function test_aStreamWithoutAudioIsSkipped() {
         const chromeApp = app([[0.3, false]]);
         chromeApp.streams.push({ audio: null });
         compare(AppStreams.volume(chromeApp), 0.3);
-        AppStreams.setVolume(chromeApp, 0.6);
-        compare(chromeApp.streams[0].audio.volume, 0.6);
+        compare(AppStreams.audios(chromeApp), [chromeApp.streams[0].audio]);
     }
 }

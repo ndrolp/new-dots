@@ -1,5 +1,6 @@
 .pragma library
 .import "../bar/PrivacyIndicator.js" as PrivacyIndicator
+.import "AudioVolume.js" as AudioVolume
 
 // The app streams the audio popup lists under its devices: pure logic, no
 // Quickshell. `nodes` are PipeWire nodes (Quickshell PwNodes, bound, or
@@ -90,7 +91,7 @@ function appIcon(node) {
 }
 
 // The audio of an app's streams that are bound (a PwNode's `audio` is null
-// until it is).
+// until it is): what its slider and its icon set (AudioVolume.js).
 function audios(app) {
     return ((app || {}).streams || []).map(stream => stream && stream.audio).filter(audio => !!audio);
 }
@@ -105,20 +106,5 @@ function volume(app) {
 
 // Whether an app is muted: all its streams are (and it has one).
 function muted(app) {
-    const all = audios(app);
-    return all.length > 0 && all.every(audio => audio.muted);
-}
-
-// Sets every stream of an app to `level`, unmuted, as its slider moved.
-function setVolume(app, level) {
-    audios(app).forEach(audio => {
-        audio.muted = false;
-        audio.volume = level;
-    });
-}
-
-// Mutes every stream of an app, or unmutes them all if it was muted.
-function toggleMuted(app) {
-    const mute = !muted(app);
-    audios(app).forEach(audio => audio.muted = mute);
+    return AudioVolume.muted(audios(app));
 }

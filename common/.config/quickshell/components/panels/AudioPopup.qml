@@ -4,6 +4,7 @@ import QtQuick
 import "." as Panels
 import "AudioDevices.js" as AudioDevices
 import "AppStreams.js" as AppStreams
+import "AudioVolume.js" as AudioVolume
 import "../StatusText.js" as StatusText
 
 // The audio popup: a tabbed popup (TabbedPopupBody.qml) of two tabs, Output
@@ -38,12 +39,6 @@ BarPopup {
     onOpenChanged: {
         if (open)
             tab = "output";
-    }
-
-    // Sets `node`'s volume, unmuted, as the slider moved it.
-    function setVolume(node, volume) {
-        node.audio.muted = false;
-        node.audio.volume = volume;
     }
 
     // Binds the nodes, so their names, media classes, volumes and the
@@ -89,11 +84,11 @@ BarPopup {
                     root.popups.audioOutputSelected(device);
                 }
                 onVolumeAdjusted: volume => {
-                    root.setVolume(current, volume);
+                    AudioVolume.setVolume([audio], volume);
                     root.popups.audioOutputVolumeAdjusted(volume, false);
                 }
                 onMuteToggled: {
-                    audio.muted = !audio.muted;
+                    AudioVolume.toggleMuted([audio]);
                     root.popups.audioOutputVolumeAdjusted(audio.volume, audio.muted);
                 }
             }
@@ -131,8 +126,8 @@ BarPopup {
                 meterLevel: inputPeak.peak
 
                 onChosen: device => Pipewire.preferredDefaultAudioSource = device
-                onVolumeAdjusted: volume => root.setVolume(current, volume)
-                onMuteToggled: audio.muted = !audio.muted
+                onVolumeAdjusted: volume => AudioVolume.setVolume([audio], volume)
+                onMuteToggled: AudioVolume.toggleMuted([audio])
             }
         }
     }
