@@ -9,10 +9,10 @@ import "../StatusText.js" as StatusText
 // The audio popup: a tabbed popup (TabbedPopupBody.qml) of two tabs, Output
 // and Input, each the current audio output's or audio input's level, the
 // devices to choose the current one from and the apps playing or recording
-// (AudioDeviceTab.qml). It opens on Output every time. Choosing a device
-// keeps it open; choosing an output or changing its volume or mute is a
-// change event, as the volume keys' are, while the input's and an app's
-// are not.
+// (AudioDeviceTab.qml), Input with a live meter of what the input picks up
+// under its level. It opens on Output every time. Choosing a device keeps it
+// open; choosing an output or changing its volume or mute is a change
+// event, as the volume keys' are, while the input's and an app's are not.
 BarPopup {
     id: root
 
@@ -100,7 +100,20 @@ BarPopup {
         }
 
         Panels.PopupTabPage {
+            id: inputPage
+
             tab: "input"
+
+            // Reads the audio input's peaks for the meter, only while this
+            // tab is shown in the open popup and the input isn't muted; it
+            // follows the input when it changes. Its stream is a monitor
+            // (stream.monitor), which the privacy indicator doesn't count.
+            PwNodePeakMonitor {
+                id: inputPeak
+
+                node: Pipewire.defaultAudioSource
+                enabled: AudioDevices.meterListens(inputPage.shown, root.open, Pipewire.defaultAudioSource)
+            }
 
             Panels.AudioDeviceTab {
                 appearance: root.appearance
@@ -114,6 +127,8 @@ BarPopup {
                 noAppsText: "No apps recording"
                 screenHeight: root.screenHeight
                 pinnedHeight: root.pinnedHeight
+                metered: true
+                meterLevel: inputPeak.peak
 
                 onChosen: device => Pipewire.preferredDefaultAudioSource = device
                 onVolumeAdjusted: volume => root.setVolume(current, volume)

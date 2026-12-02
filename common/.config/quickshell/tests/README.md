@@ -107,10 +107,13 @@ saved keys, the bar style as one choice of every style the profile model lists, 
 on (`BluetoothDevices.js`, `BluetoothPower.js`), how an audio output is named
 (`AudioOutputs.js`), which PipeWire nodes the audio popup lists as audio
 outputs and audio inputs, never an app's stream, and how tall a tab's list
-grows before it scrolls, within 60% of the screen (`AudioDevices.js`), an
-audio popup tab's level, "Muted" in grey, mute on its icon, choosing a
-device and its list scrolling under the level (`AudioDeviceTab.qml`; the
-popup itself needs Quickshell's Pipewire),
+grows before it scrolls, within 60% of the screen, and when the Input tab's
+meter listens: shown, open and not muted (`AudioDevices.js`), an
+audio popup tab's level, "Muted" in grey, mute on its icon, the Input tab's
+meter filled to the input's peak, empty and grey while muted, choosing a
+device and its list scrolling under the level and the meter
+(`AudioDeviceTab.qml`; the popup itself and its PwNodePeakMonitor need
+Quickshell's Pipewire),
 which app streams a tab lists, one per app, only linked and playing, never
 the shell's own, and an app's volume and mute set on all its streams
 (`AppStreams.js`), and their rows, "No apps playing" without any

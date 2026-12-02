@@ -130,4 +130,71 @@ TestCase {
 
         compare(tab.implicitHeight, 360);
     }
+
+    function named(item, name) {
+        if (item.objectName === name)
+            return item;
+        for (let i = 0; i < item.children.length; i++) {
+            const found = named(item.children[i], name);
+            if (found)
+                return found;
+        }
+        return null;
+    }
+
+    // The Input tab's meter, under its level, fills as far as the input's
+    // peak reaches.
+    function test_theMeterFillsToTheInputsPeak() {
+        const mic = device("Mic", 0.6, false);
+        const tab = createTemporaryObject(tabComponent, this, {
+            devices: [mic],
+            current: mic,
+            metered: true,
+            meterLevel: 0.25
+        });
+        const meter = named(tab, "meter");
+
+        verify(meter.visible);
+        verify(meter.height > 0);
+        compare(named(meter, "meterFill").width, meter.width * 0.25);
+    }
+
+    // Muted, it sits empty and grey, whatever it last read.
+    function test_aMutedInputsMeterIsEmptyAndGrey() {
+        const mic = device("Mic", 0.6, true);
+        const tab = createTemporaryObject(tabComponent, this, {
+            devices: [mic],
+            current: mic,
+            metered: true,
+            meterLevel: 0.8
+        });
+        const fill = named(named(tab, "meter"), "meterFill");
+
+        compare(fill.width, 0);
+        compare(fill.color, theme.textMuted);
+    }
+
+    // The Output tab has no meter.
+    function test_anUnmeteredTabHasNoMeter() {
+        const speakers = device("Speakers", 0.4, false);
+        const tab = createTemporaryObject(tabComponent, this, { devices: [speakers], current: speakers });
+
+        verify(!named(tab, "meter").visible);
+    }
+
+    // The meter is pinned with the level: a long list still keeps the tab
+    // within 60% of the screen.
+    function test_aLongListScrollsUnderTheMeter() {
+        const devices = [];
+        for (let i = 0; i < 20; i++)
+            devices.push(device("Input " + i, 0.5, false));
+        const tab = createTemporaryObject(tabComponent, this, {
+            devices: devices,
+            current: devices[0],
+            metered: true,
+            screenHeight: 600
+        });
+
+        compare(tab.implicitHeight, 360);
+    }
 }

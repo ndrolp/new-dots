@@ -38,3 +38,10 @@ function inputs(nodes) {
         return mediaClass === "Audio/Source" || mediaClass.indexOf("Audio/Source/") === 0;
     });
 }
+
+// Whether the Input tab's meter listens to `input` (the current audio input,
+// a PwNode, or null): only while that tab is `shown` in the `open` popup and
+// the input isn't muted, so nothing monitors it otherwise.
+function meterListens(shown, open, input) {
+    return shown === true && open === true && !!input && !!input.audio && !input.audio.muted;
+}

@@ -7,11 +7,12 @@ import "../VolumeText.js" as VolumeText
 
 // One tab of the audio popup, the audio outputs' or the audio inputs': the
 // current device's level (its volume from 0 to 100%, muted by clicking its
-// icon, then "Muted" in grey), then the devices to choose the current one
-// from, the current one in the accent, then the app streams using them
-// (AppStreamList.qml). The level stays pinned at the top; the list, apps
-// included, grows until the popup is as tall as AudioDevices.listHeight
-// lets it, then scrolls.
+// icon, then "Muted" in grey), on the Input tab a thin meter of what the
+// input picks up under it (empty and grey while muted), then the devices to
+// choose the current one from, the current one in the accent, then the app
+// streams using them (AppStreamList.qml). The level and the meter stay
+// pinned at the top; the list, apps included, grows until the popup is as
+// tall as AudioDevices.listHeight lets it, then scrolls.
 Column {
     id: tab
 
@@ -35,6 +36,9 @@ Column {
     // the level (its frame, the tab choice), for the list's height.
     property real screenHeight: 0
     property real pinnedHeight: 0
+    // Whether it shows the meter, and the input's peak it shows, from 0 to 1.
+    property bool metered: false
+    property real meterLevel: 0
 
     readonly property var audio: current && current.audio ? current.audio : null
 
@@ -67,10 +71,34 @@ Column {
         onIconTapped: tab.muteToggled()
     }
 
+    // The meter: a thin track filled up to the input's peak, empty and grey
+    // while the input is muted.
+    Rectangle {
+        id: meter
+
+        objectName: "meter"
+        visible: tab.metered
+        width: parent.width
+        height: 4
+        radius: 2
+        color: theme.backgroundSecondary
+
+        Rectangle {
+            objectName: "meterFill"
+            readonly property bool muted: !tab.audio || tab.audio.muted
+
+            width: muted ? 0 : parent.width * Math.max(0, Math.min(1, tab.meterLevel))
+            height: parent.height
+            radius: parent.radius
+            color: muted ? theme.textMuted : theme.blue
+        }
+    }
+
     Flickable {
         width: parent.width
         height: AudioDevices.listHeight(deviceRows.implicitHeight, tab.screenHeight,
-            tab.pinnedHeight + level.height + tab.spacing)
+            tab.pinnedHeight + level.height + tab.spacing
+                + (tab.metered ? meter.height + tab.spacing : 0))
         contentWidth: width
         contentHeight: deviceRows.implicitHeight
         clip: true
