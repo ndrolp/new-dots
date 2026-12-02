@@ -3,15 +3,16 @@ import Quickshell.Services.Pipewire
 import QtQuick
 import "." as Panels
 import "AudioDevices.js" as AudioDevices
+import "AppStreams.js" as AppStreams
 import "../StatusText.js" as StatusText
 
 // The audio popup: a tabbed popup (TabbedPopupBody.qml) of two tabs, Output
-// and Input, each the current audio output's or audio input's level and the
-// devices to choose the current one from (AudioDeviceTab.qml), Input with a
-// live meter of what the input picks up under its level. It opens on
-// Output every time. Choosing a device keeps it open; choosing an output or
-// changing its volume or mute is a change event, as the volume keys' are,
-// while the input's are not.
+// and Input, each the current audio output's or audio input's level, the
+// devices to choose the current one from and the apps playing or recording
+// (AudioDeviceTab.qml), Input with a live meter of what the input picks up
+// under its level. It opens on Output every time. Choosing a device keeps it
+// open; choosing an output or changing its volume or mute is a change
+// event, as the volume keys' are, while the input's and an app's are not.
 BarPopup {
     id: root
 
@@ -19,6 +20,13 @@ BarPopup {
     property string tab: "output"
     readonly property var outputs: AudioDevices.outputs(Pipewire.nodes.values)
     readonly property var inputs: AudioDevices.inputs(Pipewire.nodes.values)
+    // The links between nodes, and whether each is active (a paused
+    // player's are not), for the app streams (AppStreams.js). Links, not
+    // link groups: a group's state stays unlinked, a bound link's is known.
+    readonly property var streamLinks: Pipewire.links.values.filter(link => link.source && link.target)
+        .map(link => ({ source: link.source.id, target: link.target.id, active: link.state === PwLinkState.Active }))
+    readonly property var playingApps: AppStreams.playing(Pipewire.nodes.values, streamLinks)
+    readonly property var recordingApps: AppStreams.recording(Pipewire.nodes.values, streamLinks)
     readonly property real screenHeight: barWindow && barWindow.screen ? barWindow.screen.height : 0
     // What the popup takes above a tab's list besides its level: the tab
     // choice, and about the surface's padding and the room round it.
@@ -44,6 +52,11 @@ BarPopup {
         objects: Pipewire.nodes.values
     }
 
+    // Binds the links while the popup is open, so their states are known.
+    PwObjectTracker {
+        objects: root.open ? Pipewire.links.values : []
+    }
+
     Panels.TabbedPopupBody {
         id: body
 
@@ -66,6 +79,8 @@ BarPopup {
                 mutedIcon: "󰖁"
                 noneText: "No audio outputs"
                 deviceIcon: device => StatusText.audioOutputIcon(device)
+                apps: root.playingApps
+                noAppsText: "No apps playing"
                 screenHeight: root.screenHeight
                 pinnedHeight: root.pinnedHeight
 
@@ -108,6 +123,8 @@ BarPopup {
                 mutedIcon: "󰍭"
                 noneText: "No audio inputs"
                 deviceIcon: device => StatusText.audioInputIcon(device)
+                apps: root.recordingApps
+                noAppsText: "No apps recording"
                 screenHeight: root.screenHeight
                 pinnedHeight: root.pinnedHeight
                 metered: true

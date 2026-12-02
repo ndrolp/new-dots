@@ -9,8 +9,9 @@ import "../VolumeText.js" as VolumeText
 // current device's level (its volume from 0 to 100%, muted by clicking its
 // icon, then "Muted" in grey), on the Input tab a thin meter of what the
 // input picks up under it (empty and grey while muted), then the devices to
-// choose the current one from, the current one in the accent. The level and
-// the meter stay pinned at the top; the list grows until the popup is as
+// choose the current one from, the current one in the accent, then the app
+// streams using them (AppStreamList.qml). The level and the meter stay
+// pinned at the top; the list, apps included, grows until the popup is as
 // tall as AudioDevices.listHeight lets it, then scrolls.
 Column {
     id: tab
@@ -27,6 +28,10 @@ Column {
     property string noneText: ""
     // A device's icon in the list (StatusText.audioOutputIcon, audioInputIcon).
     property var deviceIcon: device => ""
+    // The apps playing on the outputs or recording from the inputs
+    // (AppStreams.js), and what the list says without any.
+    property var apps: []
+    property string noAppsText: ""
     // The screen's height, and what the popup takes above the list besides
     // the level (its frame, the tab choice), for the list's height.
     property real screenHeight: 0
@@ -154,6 +159,14 @@ Column {
                         onTapped: tab.chosen(modelData)
                     }
                 }
+            }
+
+            Panels.AppStreamList {
+                width: parent.width
+                topPadding: 10
+                appearance: tab.appearance
+                apps: tab.apps
+                emptyText: tab.noAppsText
             }
         }
     }

@@ -113,7 +113,11 @@ audio popup tab's level, "Muted" in grey, mute on its icon, the Input tab's
 meter filled to the input's peak, empty and grey while muted, choosing a
 device and its list scrolling under the level and the meter
 (`AudioDeviceTab.qml`; the popup itself and its PwNodePeakMonitor need
-Quickshell's Pipewire), how the volume is shown as text
+Quickshell's Pipewire),
+which app streams a tab lists, one per app, only linked and playing, never
+the shell's own, and an app's volume and mute set on all its streams
+(`AppStreams.js`), and their rows, "No apps playing" without any
+(`AppStreamList.qml`), how the volume is shown as text
 (`components/VolumeText.js`), that a share or level is held between 0 and 1
 (`components/Clamp.js`, `tst_clamp.qml`), what the popups and bar elements show for the
 media position, audio outputs and inputs, Wi-Fi, the battery and the network
