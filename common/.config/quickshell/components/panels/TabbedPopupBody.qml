@@ -43,6 +43,9 @@ Column {
     // Switching tabs while shown animates; opening doesn't (the reveal covers
     // it), nor does anything under Reduce motion (its timings are 0).
     readonly property bool switchAnimates: frame.open && frame.reveal === 1
+    // The height the segmented choice takes above the pages, for a page that
+    // fits the popup to the screen (the audio popup's).
+    readonly property real choiceHeight: tabChoice.height + spacing
     // The pages, one per tab.
     default property alias pages: tabClip.data
 

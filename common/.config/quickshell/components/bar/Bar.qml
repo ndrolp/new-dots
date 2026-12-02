@@ -45,6 +45,7 @@ Variants {
     signal popupTabChosen(string popup, string tab, var panelWindow)
     signal popupCloseRequested(string element)
     signal audioOutputSelected(var output)
+    signal audioOutputVolumeAdjusted(real volume, bool muted)
     // A capsule hands back the notifications it can't show any more, to show
     // as toasts (CapsuleNotifications.released).
     signal notificationsReleased(var notifications)
@@ -513,6 +514,10 @@ Variants {
 
                 onAudioOutputSelected: function(output) {
                     bar.audioOutputSelected(output);
+                }
+
+                onAudioOutputVolumeAdjusted: function(volume, muted) {
+                    bar.audioOutputVolumeAdjusted(volume, muted);
                 }
             }
 
