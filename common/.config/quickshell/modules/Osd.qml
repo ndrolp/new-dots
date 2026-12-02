@@ -10,7 +10,8 @@ import "../services/BluetoothConnections.js" as BluetoothConnections
 
 // The on-screen display and the change events it shows: IPC sends the volume
 // and brightness keys, it watches Caps Lock, Do Not Disturb and Bluetooth
-// connections itself, and the rest of the shell sends audio outputs, bar
+// connections itself, and the rest of the shell sends audio outputs and the
+// volume set in the audio popup, bar
 // profiles, the keep-awake keybind and power changes (PowerWatch.qml).
 // Each shows on
 // the focused monitor only (CapsuleRouting.changeTarget): in its capsule if it has
@@ -31,6 +32,11 @@ Scope {
 
     function showAudioOutput(output) {
         show(OsdChange.audioOutput(output));
+    }
+
+    // The volume as set, shown as the volume keys show it.
+    function showVolume(volume, muted) {
+        show(OsdChange.volume(volume, muted));
     }
 
     function showBarProfile(name) {
@@ -137,8 +143,7 @@ Scope {
         target: "osd"
 
         function volume() {
-            root.show(OsdChange.volume(root.audio ? root.audio.volume : 0,
-                !root.audio || root.audio.muted));
+            root.showVolume(root.audio ? root.audio.volume : 0, !root.audio || root.audio.muted);
         }
 
         function brightness() {

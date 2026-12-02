@@ -1,90 +1,105 @@
 import Quickshell
 import Quickshell.Services.Pipewire
 import QtQuick
-import "../../config" as Config
 import "." as Panels
+import "AudioDevices.js" as AudioDevices
 import "../StatusText.js" as StatusText
 
-// The audio popup: the audio outputs, to choose where sound plays.
+// The audio popup: a tabbed popup (TabbedPopupBody.qml) of two tabs, Output
+// and Input, each the current audio output's or audio input's level and the
+// devices to choose the current one from (AudioDeviceTab.qml). It opens on
+// Output every time. Choosing a device keeps it open; choosing an output or
+// changing its volume or mute is a change event, as the volume keys' are,
+// while the input's are not.
 BarPopup {
     id: root
+
+    // The tab shown: Output each time it opens.
+    property string tab: "output"
+    readonly property var outputs: AudioDevices.outputs(Pipewire.nodes.values)
+    readonly property var inputs: AudioDevices.inputs(Pipewire.nodes.values)
+    readonly property real screenHeight: barWindow && barWindow.screen ? barWindow.screen.height : 0
+    // What the popup takes above a tab's list besides its level: the tab
+    // choice, and about the surface's padding and the room round it.
+    readonly property real pinnedHeight: inset * 4 + body.choiceHeight
 
     popup: "audio"
     popupWidth: 440
 
-    // Binds the outputs, so their descriptions and default are known.
-    Config.Theme {
-        id: theme
+    onOpenChanged: {
+        if (open)
+            tab = "output";
     }
 
+    // Sets `node`'s volume, unmuted, as the slider moved it.
+    function setVolume(node, volume) {
+        node.audio.muted = false;
+        node.audio.volume = volume;
+    }
+
+    // Binds the nodes, so their names, media classes, volumes and the
+    // defaults are known.
     PwObjectTracker {
         objects: Pipewire.nodes.values
     }
 
-    Column {
-        width: parent.width
-        spacing: 4
+    Panels.TabbedPopupBody {
+        id: body
 
-        PopupHeader {
-            appearance: root.appearance
-            icon: "󰓃"
-            iconColor: theme.accent
-            title: "Audio output"
-            subtitle: "Choose where sound plays"
-        }
+        frame: root
+        tabs: [
+            { label: "Output", value: "output" },
+            { label: "Input", value: "input" }
+        ]
+        tab: root.tab
+        onChosen: tab => root.tab = tab
 
-        Item {
-            width: 1
-            height: 4
-        }
+        Panels.PopupTabPage {
+            tab: "output"
 
-        Repeater {
-            model: Pipewire.nodes.values
-
-            delegate: PopupRow {
-                required property var modelData
-
-                readonly property bool selected: Pipewire.defaultAudioSink === modelData
-
+            Panels.AudioDeviceTab {
                 appearance: root.appearance
-                visible: modelData.isSink
-                width: parent.width
-                height: outputName.rowHeight
+                devices: root.outputs
+                current: Pipewire.defaultAudioSink
+                icon: "󰕾"
+                mutedIcon: "󰖁"
+                noneText: "No audio outputs"
+                deviceIcon: device => StatusText.audioOutputIcon(device)
+                screenHeight: root.screenHeight
+                pinnedHeight: root.pinnedHeight
 
-                Panels.ShellText {
-                    id: outputIconLabel
-
-                    anchors.left: parent.left
-                    anchors.leftMargin: 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 20
-                    horizontalAlignment: Text.AlignHCenter
-                    text: StatusText.audioOutputIcon(modelData)
-                    color: parent.selected ? theme.accent : theme.textMuted
-                    font.pixelSize: 16
+                onChosen: device => {
+                    Pipewire.preferredDefaultAudioSink = device;
+                    root.popups.audioOutputSelected(device);
                 }
-
-                Panels.AudioOutputName {
-                    id: outputName
-
-                    anchors.left: outputIconLabel.right
-                    anchors.leftMargin: 10
-                    anchors.right: parent.right
-                    anchors.rightMargin: 8
-                    anchors.verticalCenter: parent.verticalCenter
-                    appearance: root.appearance
-                    output: modelData
-                    highlighted: parent.selected
-                    labelSize: root.appearance.textSize - 1
+                onVolumeAdjusted: volume => {
+                    root.setVolume(current, volume);
+                    root.popups.audioOutputVolumeAdjusted(volume, false);
                 }
-
-                TapHandler {
-                    onTapped: {
-                        Pipewire.preferredDefaultAudioSink = modelData;
-                        root.popups.audioOutputSelected(modelData);
-                        root.popups.popupClosed("audio");
-                    }
+                onMuteToggled: {
+                    audio.muted = !audio.muted;
+                    root.popups.audioOutputVolumeAdjusted(audio.volume, audio.muted);
                 }
+            }
+        }
+
+        Panels.PopupTabPage {
+            tab: "input"
+
+            Panels.AudioDeviceTab {
+                appearance: root.appearance
+                devices: root.inputs
+                current: Pipewire.defaultAudioSource
+                icon: "󰍬"
+                mutedIcon: "󰍭"
+                noneText: "No audio inputs"
+                deviceIcon: device => StatusText.audioInputIcon(device)
+                screenHeight: root.screenHeight
+                pinnedHeight: root.pinnedHeight
+
+                onChosen: device => Pipewire.preferredDefaultAudioSource = device
+                onVolumeAdjusted: volume => root.setVolume(current, volume)
+                onMuteToggled: audio.muted = !audio.muted
             }
         }
     }

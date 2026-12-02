@@ -32,6 +32,17 @@ TestCase {
         compare(StatusText.audioOutputIcon({}), "󰓃");
     }
 
+    // An audio input is a headset's microphone, a Bluetooth one, or else a
+    // plain microphone (the laptop's, a USB one, a noise filter's).
+    function test_audioInputIconFollowsItsDescription() {
+        compare(StatusText.audioInputIcon({ description: "USB Headset Mono" }), "󰋎");
+        compare(StatusText.audioInputIcon({ description: "G522 Headphones Microphone" }), "󰋎");
+        compare(StatusText.audioInputIcon({ description: "Bluetooth headset (HFP)" }), "󰋎");
+        compare(StatusText.audioInputIcon({ description: "Bluetooth microphone" }), "󰂯");
+        compare(StatusText.audioInputIcon({ description: "Digital Microphone" }), "󰍬");
+        compare(StatusText.audioInputIcon({}), "󰍬");
+    }
+
     // Quickshell gives the signal strength from 0 to 1: five steps, from no
     // bars to four, every 20%.
     function test_wifiIconHasFiveSignalSteps() {

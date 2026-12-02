@@ -45,6 +45,9 @@ Item {
     // open sets `activeTab`.
     signal popupTabChosen(string popup, string tab)
     signal audioOutputSelected(var output)
+    // The current audio output's volume or mute was changed in a popup (the
+    // audio popup's), to show as a change event.
+    signal audioOutputVolumeAdjusted(real volume, bool muted)
 
     // The popup showing tabbed out of its bar element's pill, { popup, hangs,
     // start, end } (whether it hangs from the pill, and the stretch of the bar
