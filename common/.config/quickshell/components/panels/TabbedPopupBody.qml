@@ -66,8 +66,7 @@ Column {
             frame.heldHeight = 0;
             return;
         }
-        frame.heldHeight = Math.max(frame.heldHeight, height,
-            tabChoice.height + spacing + shownTabHeight);
+        frame.heldHeight = Math.max(frame.heldHeight, height, choiceHeight + shownTabHeight);
         resizing.duration = spring.duration;
         resizing.easing.type = spring.easing;
         resizing.easing.overshoot = spring.overshoot;
