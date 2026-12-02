@@ -1,16 +1,41 @@
 import QtQuick
 import QtTest
 import "../config/Motion.js" as Motion
-import "../components/panels/ClockPopupSwitch.js" as ClockPopupSwitch
+import "../components/panels/PopupTabSwitch.js" as PopupTabSwitch
 import "../components/bar/CapsuleMotion.js" as CapsuleMotion
 
-// Switching tabs in the clock popup: the outgoing tab fades out while the
-// popup resizes, the incoming one fades in a third of the way through, and
-// nothing moves under Reduce motion or while it opens.
+// Switching tabs in a tabbed popup (the clock popup's, TabbedPopupBody.qml):
+// it shows the tab asked for, the outgoing tab fades out while the popup
+// resizes, the incoming one fades in a third of the way through, and nothing
+// moves under Reduce motion or while it opens.
 TestCase {
-    name: "ClockPopupSwitch"
+    name: "PopupTabSwitch"
 
     readonly property var motion: Motion.motion(false)
+    readonly property var tabs: [
+        { label: "Calendar", value: "calendar" },
+        { label: "Pomodoro", value: "pomodoro" }
+    ]
+
+    // The popup shows the tab asked for when it has one by that name, and
+    // its first tab otherwise (nothing asked yet, or a tab it doesn't have).
+    function test_itShowsTheTabAskedForOrItsFirst_data() {
+        return [
+            { tag: "first", asked: "calendar", shown: "calendar" },
+            { tag: "second", asked: "pomodoro", shown: "pomodoro" },
+            { tag: "nothing asked", asked: "", shown: "calendar" },
+            { tag: "unknown", asked: "volume", shown: "calendar" }
+        ];
+    }
+
+    function test_itShowsTheTabAskedForOrItsFirst(data) {
+        compare(PopupTabSwitch.shownTab(data.asked, tabs), data.shown);
+    }
+
+    // Without tabs it shows none.
+    function test_withoutTabsItShowsNone() {
+        compare(PopupTabSwitch.shownTab("calendar", []), "");
+    }
     readonly property var crossfade: ({
         contentsOpacity: 0.4, contentsScale: 0.97,
         outgoingOpacity: 0.2, outgoingScale: 0.96
@@ -27,7 +52,7 @@ TestCase {
     }
 
     function test_eachTabTakesItsPartInTheCrossfade(data) {
-        compare(ClockPopupSwitch.tabLook(data.tab, "pomodoro", "calendar", crossfade), data.look);
+        compare(PopupTabSwitch.tabLook(data.tab, "pomodoro", "calendar", crossfade), data.look);
     }
 
     // Inside a capsule the tabs crossfade as the capsule's contents do: the
@@ -42,7 +67,7 @@ TestCase {
     }
 
     function test_theNewTabWaitsAThirdOfTheResize(data) {
-        const timing = ClockPopupSwitch.crossfadeMotion(motion, data.inside, true);
+        const timing = PopupTabSwitch.crossfadeMotion(motion, data.inside, true);
         compare(timing.capsule.contentsDelay, data.delay);
         compare(timing.capsule.contentsOut, 110);
         compare(timing.capsule.contentsIn, 200);
@@ -61,7 +86,7 @@ TestCase {
     }
 
     function test_switchingAtOnce(data) {
-        const timing = ClockPopupSwitch.crossfadeMotion(data.motion, data.inside, !data.opening);
+        const timing = PopupTabSwitch.crossfadeMotion(data.motion, data.inside, !data.opening);
         compare(CapsuleMotion.contentsLength(timing), 0);
     }
 
@@ -83,21 +108,21 @@ TestCase {
     }
 
     function test_thePopupResizesToTheNewTab(data) {
-        compare(ClockPopupSwitch.resize(motion, data.inside, data.from, data.to), data.resize);
+        compare(PopupTabSwitch.resize(motion, data.inside, data.from, data.to), data.resize);
     }
 
     // Under Reduce motion it takes the new tab's size at once.
     function test_underReduceMotionItResizesAtOnce() {
         const reduced = Motion.motion(true);
-        compare(ClockPopupSwitch.resize(reduced, true, 200, 300).duration, 0);
-        compare(ClockPopupSwitch.resize(reduced, false, 200, 300).duration, 0);
+        compare(PopupTabSwitch.resize(reduced, true, 200, 300).duration, 0);
+        compare(PopupTabSwitch.resize(reduced, false, 200, 300).duration, 0);
     }
 
     // At rest only the shown tab shows, fully.
     function test_atRestOnlyTheShownTabShows() {
         const rest = { contentsOpacity: 1, contentsScale: 1, outgoingOpacity: 0, outgoingScale: 1 };
-        compare(ClockPopupSwitch.tabLook("calendar", "calendar", null, rest),
+        compare(PopupTabSwitch.tabLook("calendar", "calendar", null, rest),
             { visible: true, opacity: 1, scale: 1 });
-        compare(ClockPopupSwitch.tabLook("pomodoro", "calendar", null, rest).visible, false);
+        compare(PopupTabSwitch.tabLook("pomodoro", "calendar", null, rest).visible, false);
     }
 }
