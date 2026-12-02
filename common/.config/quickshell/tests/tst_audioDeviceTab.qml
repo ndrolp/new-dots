@@ -168,10 +168,25 @@ TestCase {
             metered: true,
             meterLevel: 0.8
         });
-        const fill = named(named(tab, "meter"), "meterFill");
+        const meter = named(tab, "meter");
 
-        compare(fill.width, 0);
-        compare(fill.color, theme.textMuted);
+        compare(named(meter, "meterFill").width, 0);
+        compare(meter.color, theme.textMuted);
+        verify(meter.opacity < 1);
+    }
+
+    // Unmuted, its track is the usual one.
+    function test_anUnmutedInputsMeterTrackIsNotGrey() {
+        const mic = device("Mic", 0.6, false);
+        const tab = createTemporaryObject(tabComponent, this, {
+            devices: [mic],
+            current: mic,
+            metered: true
+        });
+        const meter = named(tab, "meter");
+
+        compare(meter.color, theme.backgroundSecondary);
+        compare(meter.opacity, 1);
     }
 
     // The Output tab has no meter.

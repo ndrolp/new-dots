@@ -24,4 +24,11 @@ TestCase {
     function test_overAmplifiedShownAsIs() {
         compare(VolumeText.percentage(1.2), "120%");
     }
+
+    // A level's value (the audio popup's devices and app streams): its
+    // percentage, or "Muted" whatever its volume.
+    function test_aLevelReadsItsPercentageOrMuted() {
+        compare(VolumeText.level(0.45, false), "45%");
+        compare(VolumeText.level(0.45, true), "Muted");
+    }
 }

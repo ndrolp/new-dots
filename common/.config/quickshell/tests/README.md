@@ -104,21 +104,26 @@ the parts they are built from, `DesktopWidgetsMonitorSettings.qml`,
 and the settings panel sections built from them, among
 them the four Bar positions and the zone names of a side bar, which keep their
 saved keys, the bar style as one choice of every style the profile model lists, and the Bar section as one scroll of cards in order (Profile, Style, Bar, Groups, Elements, and Capsule only for a capsule), each with only the settings the bar uses on the edited profile's bar style, shown or hidden as soon as the style changes and a card with none of them hidden whole (`tst_barSettingStyles.qml` covers which settings each bar style shows, `BarProfileModel.barSettingShown`), no workspace bar padding (nothing on the bar reads it), Edge margin (stored under `transparentBarTopMargin`) keeping its stored value, and searching its card names landing on it (`BarSettings.qml`, `BarSizeStyleSettings.qml`, `BarElementsSettings.qml`, `ConfigPanel.qml`), the Bluetooth device list and turning Bluetooth
-on (`BluetoothDevices.js`, `BluetoothPower.js`), how an audio output is named
-(`AudioOutputs.js`), which PipeWire nodes the audio popup lists as audio
-outputs and audio inputs, never an app's stream, and how tall a tab's list
-grows before it scrolls, within 60% of the screen, and when the Input tab's
-meter listens: shown, open and not muted (`AudioDevices.js`), an
+on (`BluetoothDevices.js`, `BluetoothPower.js`), how an audio output or
+input is named (`AudioDeviceNames.js`), what a PipeWire node is: an audio
+output, an audio input (a virtual one too) or an app's own stream, never
+what the shell reads (`components/AudioNodes.js`, which the audio popup and
+the privacy indicator share), which of them the audio popup lists as audio
+outputs and audio inputs (`AudioDevices.js`), how tall a tab's list grows
+before it scrolls, within 60% of the screen (`AudioTabLayout.js`), when the
+Input tab's meter listens: shown, open and not muted (`InputMeter.js`),
+setting a volume unmuted and muting, the same for a device's one audio and
+an app's streams, muted only once all are (`AudioVolume.js`), an
 audio popup tab's level, "Muted" in grey, mute on its icon, the Input tab's
-meter filled to the input's peak, empty and grey while muted, choosing a
+meter filled to the input's peak, its track empty and grey while muted, choosing a
 device and its list scrolling under the level and the meter
-(`AudioDeviceTab.qml`; the popup itself and its PwNodePeakMonitor need
-Quickshell's Pipewire),
+(`AudioDeviceTab.qml`; the popup itself, its names (`AudioPopupNames.js`)
+and its PwNodePeakMonitor need Quickshell's Pipewire),
 which app streams a tab lists, one per app, only linked and playing, never
-the shell's own, and an app's volume and mute set on all its streams
+the shell's own, and an app's volume and mute read from all its streams
 (`AppStreams.js`), and their rows, "No apps playing" without any
-(`AppStreamList.qml`), how the volume is shown as text
-(`components/VolumeText.js`), that a share or level is held between 0 and 1
+(`AppStreamList.qml`), how the volume is shown as text, and a level as its
+percentage or "Muted" (`components/VolumeText.js`), that a share or level is held between 0 and 1
 (`components/Clamp.js`, `tst_clamp.qml`), what the popups and bar elements show for the
 media position, audio outputs and inputs, Wi-Fi, the battery and the network
 and how a value stands on a side bar (`components/StatusText.js`) and what the audio bar element shows and how

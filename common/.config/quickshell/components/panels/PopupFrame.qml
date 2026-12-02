@@ -167,6 +167,10 @@ PopupWindow {
     property real heldHeight: 0
     // The window's height without that hold.
     readonly property real restingHeight: surface.implicitHeight + room.top + room.bottom
+    // The height the window takes beyond its contents: the surface's padding
+    // and the room round it, above and below. A popup that fits itself to
+    // the screen counts it (the audio popup).
+    readonly property real framingHeight: surface.padding * 2 + room.top + room.bottom
     // The surface's size now, which a capsule grows round while the popup is
     // inside it; it follows a popup resizing itself, unlike the window.
     // Its width is where it is headed, not each frame on the way there: the
@@ -206,7 +210,7 @@ PopupWindow {
     color: "transparent"
 
     implicitWidth: Math.max(fittedWidth, heldWidth)
-    implicitHeight: Math.max(restingHeight, heldHeight + surface.padding * 2 + room.top + room.bottom)
+    implicitHeight: Math.max(restingHeight, heldHeight + framingHeight)
 
     PopupWarmUp {
         id: warmUp

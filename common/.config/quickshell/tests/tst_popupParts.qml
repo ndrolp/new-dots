@@ -113,7 +113,7 @@ TestCase {
     Component {
         id: outputName
 
-        Panels.AudioOutputName {
+        Panels.AudioDeviceName {
             appearance: barAppearance
             width: 200
         }
@@ -250,7 +250,7 @@ TestCase {
     // An audio output is named on two lines, its label over its muted port,
     // in a row tall enough for both.
     function test_anAudioOutputShowsItsPortUnderItsLabel() {
-        const item = make(outputName, { output: audioOutput("Q27G42XE", "HDMI / DisplayPort 1 Output") });
+        const item = make(outputName, { device: audioOutput("Q27G42XE", "HDMI / DisplayPort 1 Output") });
         const outputLabel = textOf(item, "Q27G42XE");
         const outputPort = textOf(item, "HDMI / DisplayPort 1 Output");
 
@@ -263,7 +263,7 @@ TestCase {
     }
 
     function test_anAudioOutputWithoutAPortIsASingleLineInAShorterRow() {
-        const item = make(outputName, { output: audioOutput("Headphones", "Headphones") });
+        const item = make(outputName, { device: audioOutput("Headphones", "Headphones") });
 
         compare(textOf(item, "Headphones"), item.children[0]);
         compare(item.children[1].text, "");
@@ -272,7 +272,7 @@ TestCase {
 
     function test_aHighlightedAudioOutputHasItsLabelInTheAccent() {
         const item = make(outputName, {
-            output: audioOutput("Q27G42XE", ""),
+            device: audioOutput("Q27G42XE", ""),
             highlighted: true,
             labelSize: 12
         });

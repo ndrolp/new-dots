@@ -2,6 +2,7 @@ import QtQuick
 import "../../config" as Config
 import "." as Panels
 import "AppStreams.js" as AppStreams
+import "AudioVolume.js" as AudioVolume
 import "../IconSource.js" as IconSource
 import "../VolumeText.js" as VolumeText
 
@@ -60,7 +61,7 @@ Column {
                 }
 
                 TapHandler {
-                    onTapped: AppStreams.toggleMuted(appRow.modelData)
+                    onTapped: AudioVolume.toggleMuted(AppStreams.audios(appRow.modelData))
                 }
             }
 
@@ -75,11 +76,11 @@ Column {
                 label: appRow.modelData.name
                 icon: ""
                 accentColor: theme.blue
-                valueText: appRow.muted ? "Muted" : VolumeText.percentage(AppStreams.volume(appRow.modelData))
+                valueText: VolumeText.level(AppStreams.volume(appRow.modelData), appRow.muted)
                 from: 0
                 to: 1
                 value: appRow.muted ? 0 : AppStreams.volume(appRow.modelData)
-                onAdjusted: position => AppStreams.setVolume(appRow.modelData, position)
+                onAdjusted: position => AudioVolume.setVolume(AppStreams.audios(appRow.modelData), position)
             }
         }
     }

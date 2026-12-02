@@ -11,7 +11,7 @@ Column {
     id: page
 
     required property var appearance
-    // The audio outputs (PwNode sinks, or anything AudioOutputs.js can name).
+    // The audio outputs (PwNode sinks, or anything AudioDeviceNames.js can name).
     property var outputs: []
     // The output sound plays through now.
     property var current: null
@@ -100,7 +100,7 @@ Column {
                     font.pixelSize: page.appearance.textSize + 3
                 }
 
-                Panels.AudioOutputName {
+                Panels.AudioDeviceName {
                     id: outputName
 
                     anchors.left: outputIcon.right
@@ -109,7 +109,7 @@ Column {
                     anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     appearance: page.appearance
-                    output: row.output
+                    device: row.output
                     highlighted: row.active
                 }
 

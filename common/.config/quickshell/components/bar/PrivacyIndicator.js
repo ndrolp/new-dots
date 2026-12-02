@@ -1,5 +1,6 @@
 .pragma library
 .import "RecordingIndicator.js" as RecordingIndicator
+.import "../AudioNodes.js" as AudioNodes
 
 // The privacy indicator bar element: pure logic, no Quickshell. Which apps
 // use the microphone or a camera, read from the PipeWire graph the way the
@@ -11,7 +12,9 @@ const kinds = Object.freeze(["microphone", "camera"]);
 
 // The apps capturing from each device kind, { microphone: [apps], camera:
 // [apps] }, each app named once per kind, in the order their links come.
-// An app uses a device while one of its recording streams is linked to it.
+// An app uses a device while one of its own streams (AudioNodes.isAppStream:
+// not cava, a level meter, the shell, nor a noise filter's capture half,
+// whose app is what counts) is linked out of it.
 // `nodes` are `{ id, isStream, properties }` and `links` are
 // `{ source, target }` node ids.
 function captures(nodes, links) {
@@ -22,7 +25,7 @@ function captures(nodes, links) {
     links.forEach(link => {
         const source = byId[link.source];
         const target = byId[link.target];
-        const kind = source && target && isRecording(target) ? deviceKind(source) : "";
+        const kind = source && target && AudioNodes.isAppStream(target) ? deviceKind(source) : "";
         if (kind !== "")
             addOnce(used[kind], appName(target));
     });
@@ -30,43 +33,16 @@ function captures(nodes, links) {
 }
 
 // The kind of device `node` is, "microphone" or "camera", or "" for any
-// other node. A microphone is an audio source: a device, or the virtual one
-// of a noise filter an app records from. A camera is a video source that
-// isn't a screen the portal shares.
+// other node. A microphone is an audio input (AudioNodes.isInput): a
+// device, or the virtual one of a noise filter an app records from. A
+// camera is a video source that isn't a screen the portal shares.
 function deviceKind(node) {
-    if (node.isStream)
-        return "";
-
-    const mediaClass = String((node.properties || {})["media.class"] || "");
-    if (mediaClass.startsWith("Audio/Source"))
+    if (AudioNodes.isInput(node))
         return "microphone";
-    if (mediaClass === "Video/Source" && !RecordingIndicator.isSharedScreen(node))
+    if (!node.isStream && AudioNodes.mediaClass(node) === "Video/Source"
+            && !RecordingIndicator.isSharedScreen(node))
         return "camera";
     return "";
-}
-
-// The binaries the shell itself runs as.
-const shellBinaries = ["quickshell", "qs"];
-
-// An app's stream that records, not one that only listens for levels: cava
-// captures the output (stream.capture.sink), a level meter only monitors
-// (stream.monitor), and nothing the shell itself reads counts. Nor does the
-// capture half of a loopback or filter chain (a noise filter's), which
-// PipeWire marks with node.link-group: the app recording from the filter is
-// what counts.
-function isRecording(node) {
-    const properties = node.properties || {};
-    return node.isStream === true
-        && !isSet(properties["stream.capture.sink"])
-        && !isSet(properties["stream.monitor"])
-        && !properties["node.link-group"]
-        && shellBinaries.indexOf(properties["application.process.binary"]) === -1;
-}
-
-// Whether a PipeWire flag is on: PipeWire gives its properties as strings
-// ("true"), pw-dump as booleans.
-function isSet(flag) {
-    return flag === true || flag === "true";
 }
 
 // An app's name: its own, else its binary's, else its stream's.
