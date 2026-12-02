@@ -31,9 +31,9 @@ BarPopup {
     readonly property var playingApps: AppStreams.playing(Pipewire.nodes.values, streamLinks)
     readonly property var recordingApps: AppStreams.recording(Pipewire.nodes.values, streamLinks)
     readonly property real screenHeight: barWindow && barWindow.screen ? barWindow.screen.height : 0
-    // What the popup takes above a tab's list besides its level: the tab
-    // choice, and about the surface's padding and the room round it.
-    readonly property real pinnedHeight: inset * 4 + body.choiceHeight
+    // What the popup takes above a tab's list besides its level: the
+    // frame's padding and room (PopupFrame.framingHeight) and the tab choice.
+    readonly property real pinnedHeight: framingHeight + body.choiceHeight
 
     popup: Names.audioPopup.popup
     popupWidth: 440
