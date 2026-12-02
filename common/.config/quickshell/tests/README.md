@@ -401,11 +401,15 @@ which tab of the clock popup the clock and the pomodoro open, switch to or
 close it from (`modules/OpenPopup.js`), its Pomodoro tab carrying the
 countdown while one is started, green running and muted paused
 (`components/panels/ClockPopupTabs.js`; a segmented choice's option can
-colour its own text, `SettingsChoice.qml`), switching its tabs: the old tab fading
+colour its own text, `SettingsChoice.qml`), switching the tabs of a tabbed
+popup like it: the tab asked for shown, or its first, the old tab fading
 out while the popup resizes (on the capsule's spring inside a capsule) and
 the new one fading in a third of the way through, at once while opening or
-under Reduce motion (`components/panels/ClockPopupSwitch.js`,
-`tst_clockPopupSwitch.qml`), the clock popup's month calendar: six weeks from
+under Reduce motion (`components/panels/PopupTabSwitch.js`,
+`tst_popupTabSwitch.qml`), and the tabbed body a popup declares its tabs
+and pages in, taking the shown page's height and holding the popup's while
+it resizes (`components/panels/TabbedPopupBody.qml`, `PopupTabPage.qml`,
+`tst_tabbedPopupBody.qml`), the clock popup's month calendar: six weeks from
 the locale's first day of the week, the neighbouring months' days and today
 (`components/panels/MonthCalendar.js`, `tst_monthCalendar.qml`), where the settings panel opens: inside the capsule of the bar it is
 asked from, or of the focused monitor's for IPC and other panels, centered on any other bar and
