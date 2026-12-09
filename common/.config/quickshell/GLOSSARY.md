@@ -25,8 +25,24 @@ Un atajo (compact, balanced, spacious) que rellena de una vez los tamaños de un
 _Avoid_: Densidad (como ajuste guardado)
 
 **Desktop widget** (widget de escritorio):
-Una pieza informativa dibujada sobre el fondo de un monitor (media, calendario, tiempo, red, sistema, cava, reloj de fondo). Se configura por monitor, fuera de los bar profiles; cada monitor elige también a qué distancia de sus bordes quedan todos sus desktop widgets (el reloj de fondo, algo más lejos). El de cava son solo las barras, sin tarjeta: se elige su ancho, alto, número de barras, color (blanco o un color del tema) y si lleva sombra, y las barras se desvanecen mientras no suena nada. Puede mostrar además, bajo las barras y alineados con su columna, la *media info* y el *track progress*; estos siguen visibles con la pista en pausa y solo se desvanecen cuando no hay reproductor o está parado. El ancho y el alto son siempre los de las barras; lo demás se añade debajo. La sombra, si la lleva, cubre todo el widget. Si suena algo sin reproductor solo hay barras, y sin duración conocida no hay progreso. El de red dibuja bajo las velocidades el último minuto de bajada (un área verde) y subida (una línea azul) en una misma escala, que entra por la derecha; las flechas llevan el color de su línea. El de media llena, mientras suena, lo que el título deja libre en su fila con las mismas barras en movimiento que el live element de *media*; un título largo se corta para dejar sitio al menos a seis.
+Una pieza dibujada sobre el fondo de un monitor (media, calendario, tiempo, red, sistema, cava, batería, discos, world clock, notificaciones, reloj de fondo). Por defecto solo se mira; un desktop widget tiene controles solo si se decide para él, y entonces responde únicamente donde está su tarjeta y se ve (las ventanas lo tapan y no se trae al frente): el resto de la pantalla deja pasar los clics al escritorio. Se configura por monitor, fuera de los bar profiles; cada monitor elige también a qué distancia de sus bordes quedan todos sus desktop widgets (el reloj de fondo, algo más lejos). El de cava son solo las barras, sin tarjeta: se elige su ancho, alto, número de barras, color (blanco o un color del tema) y si lleva sombra, y las barras se desvanecen mientras no suena nada. Puede mostrar además, bajo las barras y alineados con su columna, la *media info* y el *track progress*; estos siguen visibles con la pista en pausa y solo se desvanecen cuando no hay reproductor o está parado. El ancho y el alto son siempre los de las barras; lo demás se añade debajo. La sombra, si la lleva, cubre todo el widget. Si suena algo sin reproductor solo hay barras, y sin duración conocida no hay progreso. El de red dibuja bajo las velocidades el último minuto de bajada (un área verde) y subida (una línea azul) en una misma escala, que entra por la derecha; las flechas llevan el color de su línea. El de media es el único con controles: anterior, reproducir/pausa y siguiente, una barra de progreso que se arrastra, y el scroll sobre él pasa de pista, una por gesto, como el bar element *media*; sin aleatorio ni repetición. Mientras suena llena lo que el título deja libre en su fila con las mismas barras en movimiento que el live element de *media*; un título largo se corta para dejar sitio al menos a seis.
 _Avoid_: Widget (a secas, para cosas de la barra)
+
+**Battery** (widget de batería):
+El desktop widget que muestra la carga, si se está cargando o descargando, el tiempo hasta llenarse o vaciarse y el perfil de energía. Solo se mira. En una máquina sin batería no aparece.
+_Avoid_: Power, batería (para el bar element)
+
+**Disks** (widget de discos):
+El desktop widget con una barra por disco: dónde está montado y cuánto ocupa de su total. Los discos se descubren solos; solo cuentan los dispositivos reales, y varios montajes de un mismo dispositivo son un solo disco. Solo se mira.
+_Avoid_: Storage, almacenamiento, el disco del *System*
+
+**World clock** (reloj mundial):
+El desktop widget con la hora de otras zonas horarias, una fila por zona con su etiqueta, en el mismo formato de 12 o 24 h que el reloj de la barra, y «+1» o «−1» cuando esa zona ya está en otro día. Cada monitor tiene su propia lista de zonas. Solo se mira.
+_Avoid_: Timezones, reloj (a secas), reloj de fondo
+
+**Notifications** (widget de notificaciones):
+El desktop widget con el número de notificaciones no leídas y las tres últimas, cada una solo con el icono de su app y su título, nunca el cuerpo. No aparece si no hay ninguna notificación. Do Not Disturb no le afecta. Solo se mira.
+_Avoid_: Notification center, control center, toast
 
 **Media info** (info de lo que suena):
 Lo que el desktop widget de cava muestra de la pista que suena: carátula, icono de la app que la reproduce, título, artista, álbum y si está en pausa. Es solo para mirar: no tiene controles. Se activa todo junto.
