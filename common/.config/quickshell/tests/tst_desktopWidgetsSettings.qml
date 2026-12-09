@@ -118,6 +118,21 @@ TestCase {
         compare(media.checked, true);
     }
 
+    function test_theBatteryWidgetIsOffAtTopRightWithItsSwitchAndPosition() {
+        const built = make();
+        const battery = switchRow(built.item, "Battery");
+        const placement = placementOf(battery);
+
+        compare(battery.checked, false);
+        compare(placement.label, "Battery position");
+        compare(placement.vertical.value, "top");
+        compare(placement.horizontal.value, "right");
+
+        battery.toggled();
+
+        compare(widgetsOf(built).battery.enabled, true);
+    }
+
     // A desktop widget's placement sits beside its switch: one segmented
     // choice for the row (top, center, bottom) and one for the column.
     function placementOf(row) {
@@ -256,16 +271,17 @@ TestCase {
         const up = buttons(built.item, "󰁝");
         const down = buttons(built.item, "󰁅");
 
-        compare(up.length, 8);
-        compare(down.length, 8);
+        compare(up.length, 9);
+        compare(down.length, 9);
         verify(textShown(built.item, "1. Media"));
         verify(!up[0].enabled, "the first can't move up");
-        verify(!down[7].enabled, "the last can't move down");
+        verify(!down[8].enabled, "the last can't move down");
 
         down[0].activated();
 
         compare(built.monitors.desktopWidgetOrder("DELL U2720Q"),
-            ["system", "media", "calendar", "network", "weather", "cava", "notifications", "disks"]);
+            ["system", "media", "calendar", "network", "weather", "cava", "notifications", "disks",
+                "battery"]);
         verify(textShown(built.item, "1. System"));
         verify(textShown(built.item, "2. Media"));
     }

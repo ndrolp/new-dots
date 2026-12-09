@@ -133,6 +133,12 @@ Variants {
                 desktop: monitorScope.desktop
                 stack: monitorStack
             }
+
+            BatteryDesktopWidget {
+                appearance: root.appearance
+                desktop: monitorScope.desktop
+                stack: monitorStack
+            }
         }
 
         // The Cava widget has a window of its own, outside the desktop widgets'
