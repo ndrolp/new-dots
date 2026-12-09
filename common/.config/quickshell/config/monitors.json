@@ -59,6 +59,10 @@
                     "enabled": false,
                     "position": "bottom-right"
                 },
+                "notifications": {
+                    "enabled": false,
+                    "position": "bottom-right"
+                },
                 "order": [
                     "media",
                     "system",
@@ -115,6 +119,10 @@
                     "enabled": false,
                     "position": "bottom-left"
                 },
+                "notifications": {
+                    "enabled": false,
+                    "position": "bottom-right"
+                },
                 "order": [
                     "calendar",
                     "media",
@@ -160,6 +168,10 @@
                 "network": {
                     "enabled": true,
                     "position": "bottom-left"
+                },
+                "notifications": {
+                    "enabled": false,
+                    "position": "bottom-right"
                 },
                 "order": [
                     "calendar",
@@ -215,6 +227,10 @@
                 "network": {
                     "enabled": false,
                     "position": "bottom-left"
+                },
+                "notifications": {
+                    "enabled": false,
+                    "position": "bottom-right"
                 },
                 "order": [
                     "calendar",

@@ -39,7 +39,8 @@ TestCase {
         cava: {
             enabled: false, position: "bottom-center", width: 360, height: 80, barCount: 32,
             color: "white", shadow: true, mediaInfo: false, progress: "off", progressColor: "accent"
-        }
+        },
+        notifications: { enabled: false, position: "bottom-right" }
     })
 
     function test_migrationMarksTheFilesWithTheSchemaVersion() {
@@ -210,7 +211,7 @@ TestCase {
         const updated = DesktopWidgetsModel.moveDesktopWidget(displaySettings, aoc, "media", -1);
 
         compare(DesktopWidgetsModel.desktopWidgetOrder(updated[aoc].desktopWidgets),
-            ["media", "calendar", "weather", "network", "system", "cava"]);
+            ["media", "calendar", "weather", "network", "system", "cava", "notifications"]);
         compare(updated[samsung].desktopWidgets.order, liveDesktop.order);
         compare(DesktopWidgetsModel.moveDesktopWidget(updated, aoc, "media", -1), updated);
     }
