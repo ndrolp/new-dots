@@ -81,6 +81,15 @@ hl.config({
 hl.permission("/usr/(bin|local/bin)/grim", "screencopy", "allow")
 hl.permission("/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland", "screencopy", "allow")
 hl.permission("/usr/(bin|local/bin)/hyprlock", "screencopy", "allow")
+-- The colour picker (Super/Alt+Shift+C) reads the screen.
+hl.permission("/usr/(bin|local/bin)/hyprpicker", "screencopy", "allow")
+-- The shell's window previews (overview, window switcher) are screen captures.
+hl.permission("/usr/(bin|local/bin)/quickshell", "screencopy", "allow")
+-- The shell's screen capture uses these when they're installed: quickshell/components/panels/ScreenCapture.qml
+hl.permission("/usr/(bin|local/bin)/wf-recorder", "screencopy", "allow")
+hl.permission("/usr/(bin|local/bin)/wayshot", "screencopy", "allow")
+-- Apps that share the screen through the portal (browsers, Discord, OBS) are covered by its rule
+-- above; the portal's own picker remembers a choice for apps that keep restore tokens: xdph.conf.
 hl.permission("/usr/(bin|local/bin)/hyprpm", "plugin", "allow")
 
 -----------------------
