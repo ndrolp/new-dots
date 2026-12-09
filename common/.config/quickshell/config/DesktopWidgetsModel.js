@@ -53,6 +53,14 @@ const desktopWidgets = [
             color: "white", shadow: true, mediaInfo: false, progress: "off", progressColor: "accent"
         }
     },
+    {
+        name: "notifications", label: "Notifications", icon: "󰂚",
+        defaults: { enabled: false, position: "bottom-right" }
+    },
+    {
+        name: "disks", label: "Disks", icon: "󰋊",
+        defaults: { enabled: false, position: "top-right" }
+    },
     // `zones` are { zone, label }: an IANA name ("America/Mexico_City") and an
     // optional label (its city when empty).
     {

@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import QtQuick
+import "MediaDesktop.js" as MediaDesktop
 import "../../config/BarProfileModel.js" as BarProfileModel
 
 // The desktop widgets of every monitor. Each desktop widget is its own
@@ -16,6 +17,8 @@ Variants {
     required property var systemMonitor
     // The shell's shared cava (services/Cava.qml).
     required property var cava
+    // The notification history (services/NotificationHistory.qml).
+    required property var notificationHistory
 
     model: Quickshell.screens
 
@@ -39,6 +42,33 @@ Variants {
             desktop: monitorScope.desktop
         }
 
+        // Where the cards' window takes clicks: over each card with controls
+        // while it shows, following it as it moves, resizes or hides
+        // (MediaDesktop.inputRegions). The window stays on the bottom layer,
+        // so other windows still cover it, and clicks anywhere else reach
+        // the desktop.
+        Variants {
+            id: cardInputRegions
+
+            model: MediaDesktop.inputRegions(monitorStack.cards.map(card => ({
+                interactive: card.interactive,
+                active: card.active,
+                x: card.x,
+                y: card.y,
+                width: card.width,
+                height: card.height
+            })))
+
+            Region {
+                required property var modelData
+
+                x: modelData.x
+                y: modelData.y
+                width: modelData.width
+                height: modelData.height
+            }
+        }
+
         PanelWindow {
             screen: monitorScope.modelData
             color: "transparent"
@@ -54,7 +84,9 @@ Variants {
                 right: true
             }
 
-            mask: Region {}
+            mask: Region {
+                regions: cardInputRegions.instances
+            }
 
             MediaDesktopWidget {
                 appearance: root.appearance
@@ -85,6 +117,19 @@ Variants {
             }
 
             WeatherDesktopWidget {
+                appearance: root.appearance
+                desktop: monitorScope.desktop
+                stack: monitorStack
+            }
+
+            NotificationsDesktopWidget {
+                appearance: root.appearance
+                desktop: monitorScope.desktop
+                stack: monitorStack
+                notificationHistory: root.notificationHistory
+            }
+
+            DisksDesktopWidget {
                 appearance: root.appearance
                 desktop: monitorScope.desktop
                 stack: monitorStack

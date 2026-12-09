@@ -214,6 +214,7 @@ ShellRoot {
         monitors: monitors
         systemMonitor: systemMonitor
         cava: cava
+        notificationHistory: notificationHistory
     }
 
     Modules.WallpaperSelector {

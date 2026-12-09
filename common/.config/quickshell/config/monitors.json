@@ -50,12 +50,20 @@
                     "shadow": true,
                     "width": 837
                 },
+                "disks": {
+                    "enabled": false,
+                    "position": "top-right"
+                },
                 "edgePadding": 28,
                 "media": {
                     "enabled": false,
                     "position": "bottom-left"
                 },
                 "network": {
+                    "enabled": false,
+                    "position": "bottom-right"
+                },
+                "notifications": {
                     "enabled": false,
                     "position": "bottom-right"
                 },
@@ -111,6 +119,10 @@
                     "shadow": true,
                     "width": 735
                 },
+                "disks": {
+                    "enabled": false,
+                    "position": "top-right"
+                },
                 "edgePadding": 14,
                 "media": {
                     "enabled": false,
@@ -119,6 +131,10 @@
                 "network": {
                     "enabled": false,
                     "position": "bottom-left"
+                },
+                "notifications": {
+                    "enabled": false,
+                    "position": "bottom-right"
                 },
                 "order": [
                     "calendar",
@@ -163,6 +179,10 @@
                     "enabled": false,
                     "position": "top-left"
                 },
+                "disks": {
+                    "enabled": false,
+                    "position": "top-right"
+                },
                 "media": {
                     "enabled": true,
                     "position": "bottom-left"
@@ -170,6 +190,10 @@
                 "network": {
                     "enabled": true,
                     "position": "bottom-left"
+                },
+                "notifications": {
+                    "enabled": false,
+                    "position": "bottom-right"
                 },
                 "order": [
                     "calendar",
@@ -222,6 +246,10 @@
                     "shadow": true,
                     "width": 836
                 },
+                "disks": {
+                    "enabled": false,
+                    "position": "top-right"
+                },
                 "edgePadding": 28,
                 "media": {
                     "enabled": false,
@@ -230,6 +258,10 @@
                 "network": {
                     "enabled": false,
                     "position": "bottom-left"
+                },
+                "notifications": {
+                    "enabled": false,
+                    "position": "bottom-right"
                 },
                 "order": [
                     "calendar",

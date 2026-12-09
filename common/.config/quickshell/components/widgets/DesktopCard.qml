@@ -19,6 +19,9 @@ Rectangle {
     readonly property string position: desktop[widget].position
     // Whether it shows; a widget with nothing to show narrows it down.
     property bool active: desktop[widget].enabled
+    // Whether it has controls: its window takes clicks over it while it
+    // shows. Desktop widgets are only looked at unless decided otherwise.
+    property bool interactive: false
     readonly property Config.Theme theme: Config.Theme {}
 
     visible: active

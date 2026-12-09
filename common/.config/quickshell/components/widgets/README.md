@@ -7,7 +7,8 @@ Place reusable, self-contained visual widgets here.
 Each desktop widget (see *Desktop widget* in `GLOSSARY.md`) is its own
 component, a `DesktopCard` with its `widget` name, size and contents:
 `MediaDesktopWidget.qml`, `SystemDesktopWidget.qml`, `CalendarDesktopWidget.qml`,
-`NetworkDesktopWidget.qml`, `WeatherDesktopWidget.qml`, `CavaDesktopWidget.qml` and
+`NetworkDesktopWidget.qml`, `WeatherDesktopWidget.qml`, `CavaDesktopWidget.qml`,
+`NotificationsDesktopWidget.qml` (what it shows: `NotificationsDesktop.js`) and
 `WorldClockDesktopWidget.qml`.
 `DesktopWidgets.qml` only puts them in each monitor's windows. Placement and
 stacking are shared: a `DesktopCard` is shown while its widget is on (narrow
@@ -17,6 +18,14 @@ takes its place from its own height and the stack order
 `FollowedPlayer.qml` is the player the Media and Cava widgets follow.
 `SystemTimeZones.qml` is the system's zone names, for the World clock and its
 settings.
+`DisksDesktopWidget.qml` is the Disks widget; `Disks.js` finds its disks in
+df's output.
+
+Desktop widgets are only looked at: their window takes no clicks. A card
+with controls sets `interactive: true` (only Media does), and the cards'
+window then takes clicks over it while it shows, following it as it moves,
+resizes or hides (`MediaDesktop.inputRegions`); clicks anywhere else reach
+the desktop. The window stays on the bottom layer, so windows cover it.
 
 To add a desktop widget:
 
