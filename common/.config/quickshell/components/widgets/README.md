@@ -15,6 +15,12 @@ takes its place from its own height and the stack order
 (`DesktopWidgetsModel.stackPlace`), whichever window it is in.
 `FollowedPlayer.qml` is the player the Media and Cava widgets follow.
 
+Desktop widgets are only looked at: their window takes no clicks. A card
+with controls sets `interactive: true` (only Media does), and the cards'
+window then takes clicks over it while it shows, following it as it moves,
+resizes or hides (`MediaDesktop.inputRegions`); clicks anywhere else reach
+the desktop. The window stays on the bottom layer, so windows cover it.
+
 To add a desktop widget:
 
 1. Add its entry to `desktopWidgets` in `config/DesktopWidgetsModel.js`: its

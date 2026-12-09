@@ -34,7 +34,11 @@ desktop widgets that share a position stack in the monitor's order, a hidden
 one taking no place (`DesktopWidgetsModel.stackPlace`, `tst_desktopWidgetsStack.qml`),
 and the migration step a new desktop widget comes with, which gives each
 monitor with saved desktop widgets the new one's settings
-(`SchemaMigrations.seedDesktopWidget`, `tst_desktopWidgetSeed.qml`). They also cover
+(`SchemaMigrations.seedDesktopWidget`, `tst_desktopWidgetSeed.qml`), and the
+interactive Media desktop widget: its window takes clicks only over the
+interactive cards that show, and where along its progress line a press or
+drag seeks to (`components/widgets/MediaDesktop.js`, `tst_mediaDesktop.qml`;
+the window's mask itself is Quickshell's and isn't tested here). They also cover
 the popups: what a Bar position means for what is laid out from the bar
 (`components/BarPosition.js`), where a popup opens on each Bar position, the
 stretch of the bar that opens it, how wide its contents are, and that a popup
