@@ -84,6 +84,8 @@ DesktopCard {
             colorName: cavaWidget.options.color
             progress: CavaMedia.barsProgress(cavaWidget.options.progress, cavaWidget.playerState)
             progressColorName: cavaWidget.options.progressColor
+            // About three bars' worth of blend between the two colors.
+            progressSoftness: 3 * (barWidth + gap)
             smoothing: cavaWidget.appearance.motion.frame
 
             Behavior on opacity {
