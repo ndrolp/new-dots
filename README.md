@@ -75,6 +75,7 @@ One of the bar styles: the bar becomes a single capsule centred at the top. Hove
 | `Alt` + `Shift` + `B` | Wallpaper selector |
 | `Alt` + `Shift` + `X` | Screen capture |
 | `Alt` + `Shift` + `E` | Power menu |
+| `Ctrl` + `Alt` + `1`–`4` | Bar style: the bar profiles, in name order |
 | `Super` + `T` | Colorscheme picker |
 | `Super` + `A` | App menu at the cursor |
 
