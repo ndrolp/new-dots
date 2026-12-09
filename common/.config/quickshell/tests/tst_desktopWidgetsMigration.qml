@@ -39,7 +39,8 @@ TestCase {
         cava: {
             enabled: false, position: "bottom-center", width: 360, height: 80, barCount: 32,
             color: "white", shadow: true, mediaInfo: false, progress: "off", progressColor: "accent"
-        }
+        },
+        worldClock: { enabled: false, position: "top-left", zones: [] }
     })
 
     function test_migrationMarksTheFilesWithTheSchemaVersion() {
@@ -210,7 +211,7 @@ TestCase {
         const updated = DesktopWidgetsModel.moveDesktopWidget(displaySettings, aoc, "media", -1);
 
         compare(DesktopWidgetsModel.desktopWidgetOrder(updated[aoc].desktopWidgets),
-            ["media", "calendar", "weather", "network", "system", "cava"]);
+            ["media", "calendar", "weather", "network", "system", "cava", "worldClock"]);
         compare(updated[samsung].desktopWidgets.order, liveDesktop.order);
         compare(DesktopWidgetsModel.moveDesktopWidget(updated, aoc, "media", -1), updated);
     }
@@ -233,6 +234,21 @@ TestCase {
             enabled: false, position: "bottom-center", width: 360, height: 80, barCount: 32,
             color: "white", shadow: true, mediaInfo: false, progress: "off", progressColor: "accent"
         });
+    }
+
+    // Saved monitors get the World clock off, at the top left, with no zones,
+    // and keep whatever they already saved of it.
+    function test_migrationGivesEachSavedMonitorTheWorldClockOff() {
+        const migrated = migrateFixtures((appearance, monitors) => {
+            monitors.displaySettings[aoc] = { barProfile: "minimal" };
+        });
+        const displaySettings = migrated.monitors.displaySettings;
+
+        for (const monitor of [aoc, philips, samsung])
+            compare(displaySettings[monitor].desktopWidgets.worldClock,
+                { enabled: false, position: "top-left", zones: [] });
+        compare(DesktopWidgetsModel.desktopWidgetsFor({}, "HDMI-9").worldClock,
+            { enabled: false, position: "top-left", zones: [] });
     }
 
     function test_theCavaWidgetCanBeWhiteOrAnyThemeColor() {

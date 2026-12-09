@@ -765,7 +765,9 @@ const migrationSteps = [
     seedWorkspaceRadius, splitBarBorder, seedWorkspaceVerticalPadding,
     seedIconSize, seedGroupPadding, singleBarStyle, capsulePlacesFromShownElements,
     textVisibleFromLegacyOptions, pomodoroBesideTheClock, seedCapsuleNotifications,
-    pomodoroLiveRight, privacyAfterRecording, dropWorkspacePadding
+    pomodoroLiveRight, privacyAfterRecording, dropWorkspacePadding,
+    // Step 24: the World clock desktop widget.
+    seedDesktopWidget("worldClock", { enabled: false, position: "top-left", zones: [] })
 ];
 const schemaVersion = migrationSteps.length;
 

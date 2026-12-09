@@ -52,6 +52,12 @@ const desktopWidgets = [
             enabled: false, position: "bottom-center", width: 360, height: 80, barCount: 32,
             color: "white", shadow: true, mediaInfo: false, progress: "off", progressColor: "accent"
         }
+    },
+    // `zones` are { zone, label }: an IANA name ("America/Mexico_City") and an
+    // optional label (its city when empty).
+    {
+        name: "worldClock", label: "World clock", icon: "󰥔",
+        defaults: { enabled: false, position: "top-left", zones: [] }
     }
 ];
 
