@@ -15,10 +15,7 @@ Column {
     readonly property var widgetOrder: monitors.desktopWidgetOrder(monitorName)
     readonly property var widgetLabels: DesktopWidgetsModel.widgetLabels
     // The glyph before each desktop widget's settings.
-    readonly property var widgetIcons: ({
-        media: "󰝚", system: "󰻠", calendar: "󰃭", network: "󰤨",
-        weather: "󰖐", cava: ""
-    })
+    readonly property var widgetIcons: DesktopWidgetsModel.widgetIcons
 
     width: parent ? parent.width : 0
     spacing: 12

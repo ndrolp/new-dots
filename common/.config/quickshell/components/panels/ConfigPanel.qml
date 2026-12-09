@@ -168,11 +168,7 @@ Rectangle {
             ].concat(Object.keys(DesktopWidgetsModel.widgetLabels).reduce((settings, widget) => {
                 // Each widget's switch and placement, then its own settings.
                 const label = DesktopWidgetsModel.widgetLabels[widget];
-                const own = {
-                    cava: ["Cava width", "Cava height", "Cava bars", "Cava color", "Cava shadow",
-                        "Cava media info", "Cava progress", "Cava progress color"],
-                    weather: ["Location"]
-                }[widget] || [];
+                const own = DesktopWidgetsModel.widgetSettings[widget];
                 return settings.concat([label, label + " position"].concat(own).map(setting => ({ label: setting })));
             }, []))
         },

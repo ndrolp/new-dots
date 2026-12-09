@@ -11,14 +11,67 @@ function cloneValue(value) {
 // Desktop widgets: configured per monitor in monitors.json under
 // displaySettings[monitor].desktopWidgets.
 
-const desktopWidgetNames = ["media", "system", "calendar", "network", "weather", "cava"];
+// Every desktop widget, one entry each, in their default stack order (see
+// components/widgets/README.md to add one):
+// - `name`, its key in monitors.json and in the stack order;
+// - `label`, what the settings call it: its switch, and "<label> position"
+//   for its placement;
+// - `icon`, the glyph before its settings;
+// - `settings`, the labels of its own settings, besides its switch and
+//   position, for the settings search;
+// - `defaults`, its settings on a monitor that has none saved.
+const desktopWidgets = [
+    {
+        name: "media", label: "Media", icon: "󰝚",
+        defaults: { enabled: false, position: "bottom-left" }
+    },
+    {
+        name: "system", label: "System", icon: "󰻠",
+        defaults: { enabled: false, position: "top-right" }
+    },
+    {
+        name: "calendar", label: "Calendar", icon: "󰃭",
+        defaults: { enabled: false, position: "top-left" }
+    },
+    {
+        name: "network", label: "Network", icon: "󰤨",
+        defaults: { enabled: false, position: "bottom-right" }
+    },
+    {
+        name: "weather", label: "Weather", icon: "󰖐",
+        settings: ["Location"],
+        defaults: { enabled: false, position: "top-center", location: "Ourense, ES" }
+    },
+    // Just the bars, no card: `width` and `height` are the area they fill; the
+    // progress line and the media info go below them (cavaExtraHeight).
+    {
+        name: "cava", label: "Cava", icon: "",
+        settings: ["Cava width", "Cava height", "Cava bars", "Cava color", "Cava shadow",
+            "Cava media info", "Cava progress", "Cava progress color"],
+        defaults: {
+            enabled: false, position: "bottom-center", width: 360, height: 80, barCount: 32,
+            color: "white", shadow: true, mediaInfo: false, progress: "off", progressColor: "accent"
+        }
+    }
+];
 
-// What the settings call each desktop widget: its switch, and "<label>
-// position" for its placement.
-const widgetLabels = {
-    media: "Media", system: "System", calendar: "Calendar", network: "Network", weather: "Weather",
-    cava: "Cava"
-};
+const desktopWidgetNames = desktopWidgets.map(widget => widget.name);
+
+// Each desktop widget's `key` of its entry, by name.
+function byName(key) {
+    const values = {};
+    desktopWidgets.forEach(widget => values[widget.name] = widget[key]);
+    return values;
+}
+
+const widgetLabels = byName("label");
+const widgetIcons = byName("icon");
+
+// The labels of each desktop widget's own settings, by name.
+const widgetSettings = desktopWidgets.reduce((settings, widget) => {
+    settings[widget.name] = widget.settings || [];
+    return settings;
+}, {});
 
 // The colors the Cava desktop widget's bars can take: white, or one of the
 // theme's named colors, which follow the colorscheme.
@@ -34,25 +87,14 @@ const cavaProgressStyles = ["off", "line", "bars"];
 const defaultEdgePadding = 28;
 const edgePaddingRange = { from: 0, to: 200 };
 
-const defaultDesktopWidgets = {
-    order: ["media", "system", "calendar", "network", "weather", "cava"],
+const defaultDesktopWidgets = Object.assign({
+    order: desktopWidgetNames,
     edgePadding: defaultEdgePadding,
     backgroundClock: {
         enabled: true, position: "center", size: 96, opacity: 100,
         dateFormat: "full", calendarEnabled: false
-    },
-    media: { enabled: false, position: "bottom-left" },
-    system: { enabled: false, position: "top-right" },
-    calendar: { enabled: false, position: "top-left" },
-    network: { enabled: false, position: "bottom-right" },
-    weather: { enabled: false, position: "top-center", location: "Ourense, ES" },
-    // Just the bars, no card: `width` and `height` are the area they fill; the
-    // progress line and the media info go below them (cavaExtraHeight).
-    cava: {
-        enabled: false, position: "bottom-center", width: 360, height: 80, barCount: 32,
-        color: "white", shadow: true, mediaInfo: false, progress: "off", progressColor: "accent"
     }
-};
+}, byName("defaults"));
 
 // The Cava widget's media info: the cover is a square as tall as the title,
 // artist and album together, so it grows with the shell's text size.
