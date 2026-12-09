@@ -765,7 +765,9 @@ const migrationSteps = [
     seedWorkspaceRadius, splitBarBorder, seedWorkspaceVerticalPadding,
     seedIconSize, seedGroupPadding, singleBarStyle, capsulePlacesFromShownElements,
     textVisibleFromLegacyOptions, pomodoroBesideTheClock, seedCapsuleNotifications,
-    pomodoroLiveRight, privacyAfterRecording, dropWorkspacePadding
+    pomodoroLiveRight, privacyAfterRecording, dropWorkspacePadding,
+    // Step 24: the Notifications desktop widget.
+    seedDesktopWidget("notifications", { enabled: false, position: "bottom-right" })
 ];
 const schemaVersion = migrationSteps.length;
 

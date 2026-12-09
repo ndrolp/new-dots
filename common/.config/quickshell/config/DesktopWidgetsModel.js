@@ -52,6 +52,10 @@ const desktopWidgets = [
             enabled: false, position: "bottom-center", width: 360, height: 80, barCount: 32,
             color: "white", shadow: true, mediaInfo: false, progress: "off", progressColor: "accent"
         }
+    },
+    {
+        name: "notifications", label: "Notifications", icon: "󰂚",
+        defaults: { enabled: false, position: "bottom-right" }
     }
 ];
 
