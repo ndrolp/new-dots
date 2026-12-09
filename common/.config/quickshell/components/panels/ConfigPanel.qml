@@ -94,12 +94,12 @@ Rectangle {
         },
         {
             label: "Windows", icon: "󰖯", section: "Windows",
-            keywords: "hyprland gaps rounding decoration transparency active inactive appearance windows",
+            keywords: "hyprland gaps rounding decoration transparency active inactive appearance windows workspaces switch slide gnome",
             title: "Windows",
             description: "Choose how Hyprland draws windows.",
             settings: [{ label: "Inner gaps" }, { label: "Outer gaps" }, { label: "Border size" }, { label: "Corner radius" },
                 { label: "Focused window opacity" }, { label: "Unfocused window opacity" }, { label: "Shadows" },
-                { label: "Window blur" }, { label: "Blur strength" }]
+                { label: "Window blur" }, { label: "Blur strength" }, { label: "Workspace switch" }]
         },
         {
             label: "Displays", icon: "󰍹", section: "Monitors",
@@ -120,9 +120,9 @@ Rectangle {
         },
         {
             label: "Workspace Labels", icon: "󰌌", section: "Labels",
-            keywords: "workspace names icons",
+            keywords: "workspace names icons style dots gnome",
             title: "Workspace Labels",
-            description: "Choose labels for workspaces 1 through 20.",
+            description: "Choose the workspaces' style and labels for workspaces 1 through 20.",
             settings: [{ label: "Use workspace glyphs" }]
         },
         {

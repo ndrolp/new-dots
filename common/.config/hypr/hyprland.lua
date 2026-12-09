@@ -124,8 +124,9 @@ hl.config({
 })
 
 require("modules.appearence.borders")
-require("modules.appearence.windows").apply()
 require("modules.animations.core")
+-- After the animations: its workspace switch uses their curves.
+require("modules.appearence.windows").apply()
 
 -- See https://wiki.hypr.land/Configuring/Layouts/Dwindle-Layout/ for more
 hl.config({

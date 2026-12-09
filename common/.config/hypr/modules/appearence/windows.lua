@@ -14,7 +14,7 @@ local M = {}
 
 -- One entry per setting: its key in the file, the Hyprland option it sets (a dotted path; none for a
 -- setting M.apply applies itself), what it takes and its default. Kinds: "integer" and "number"
--- between min and max, "boolean". Keep the keys, ranges and defaults in step with the shell's
+-- between min and max, "boolean", and "choice" among `choices`. Keep the keys, ranges and defaults in step with the shell's
 -- services/WindowAppearance.js.
 M.SETTINGS = {
 	{ key = "gaps_in", option = "general.gaps_in", kind = "integer", min = 0, max = 30, default = 5 },
@@ -27,6 +27,26 @@ M.SETTINGS = {
 	{ key = "shadows", option = "decoration.shadow.enabled", kind = "boolean", default = true },
 	{ key = "window_blur", kind = "boolean", default = true },
 	{ key = "blur_size", option = "decoration.blur.size", kind = "integer", min = 1, max = 15, default = 7 },
+	-- How one workspace slides in for another: M.WORKSPACE_SWITCHES.
+	{ key = "workspace_switch", kind = "choice", choices = { "bounce", "gnome" }, default = "bounce" },
+}
+
+-- The workspace switches: the workspacesIn and workspacesOut animations, and the space between the two
+-- workspaces while they slide (general.gaps_workspaces). Both slide sideways. "bounce" overshoots a
+-- little; "gnome" is GNOME's: 250ms on its ease-out-cubic, no overshoot, with wallpaper between the
+-- two. The special workspace keeps the workspaces animation from modules/animations/core.lua, whose
+-- curves these use, so that module loads first.
+M.WORKSPACE_SWITCHES = {
+	bounce = {
+		gap = 0,
+		into = { speed = 2.40, bezier = "overshoot" },
+		out = { speed = 2.60, bezier = "overshoot" },
+	},
+	gnome = {
+		gap = 50,
+		into = { speed = 2.5, bezier = "easeOutCubic" },
+		out = { speed = 2.5, bezier = "easeOutCubic" },
+	},
 }
 
 local function default_path()
@@ -37,6 +57,14 @@ end
 local function valid(setting, value)
 	if setting.kind == "boolean" then
 		return type(value) == "boolean"
+	end
+	if setting.kind == "choice" then
+		for _, choice in ipairs(setting.choices) do
+			if value == choice then
+				return true
+			end
+		end
+		return false
 	end
 	if type(value) ~= "number" or value ~= value or value < setting.min or value > setting.max then
 		return false
@@ -104,6 +132,14 @@ function M.apply(path)
 	local values = M.values(path)
 	hl.config(M.config(values))
 	M.apply_window_blur(values.window_blur)
+	M.apply_workspace_switch(values.workspace_switch)
+end
+
+function M.apply_workspace_switch(name)
+	local switch = M.WORKSPACE_SWITCHES[name]
+	hl.config({ general = { gaps_workspaces = switch.gap } })
+	hl.animation({ leaf = "workspacesIn", enabled = true, speed = switch.into.speed, bezier = switch.into.bezier, style = "slide" })
+	hl.animation({ leaf = "workspacesOut", enabled = true, speed = switch.out.speed, bezier = switch.out.bezier, style = "slide" })
 end
 
 -- Window blur off is a window rule turning blur off for every window, not decoration.blur.enabled,

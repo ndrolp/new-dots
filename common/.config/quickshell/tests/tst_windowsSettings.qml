@@ -410,4 +410,24 @@ TestCase {
             }
         }
     }
+
+    function test_theWorkspaceSwitchIsABounceUnlessGnomeIsSaved() {
+        compare(saved(null).workspace_switch, "bounce");
+        compare(saved('{ "workspace_switch": "gnome" }').workspace_switch, "gnome");
+        compare(saved('{ "workspace_switch": "spin" }').workspace_switch, "bounce");
+        compare(WindowAppearance.withValue(saved(null), "workspace_switch", "gnome").workspace_switch, "gnome");
+        compare(WindowAppearance.withValue(saved(null), "workspace_switch", "spin").workspace_switch, "bounce");
+    }
+
+    function test_choosingTheGnomeSwitchSetsIt() {
+        const built = make();
+        const choice = all(built.section, child => child.options !== undefined
+            && child.chosen !== undefined)[0];
+
+        compare(choice.options.map(option => option.label), ["Bounce", "GNOME"]);
+        compare(choice.value, "bounce");
+        choice.chosen("gnome");
+        compare(built.service.asked, [["workspace_switch", "gnome"]]);
+        compare(choice.value, "gnome");
+    }
 }
