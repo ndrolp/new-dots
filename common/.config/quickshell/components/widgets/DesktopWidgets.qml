@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import QtQuick
+import "../../config/BarProfileModel.js" as BarProfileModel
 
 // The desktop widgets of every monitor. Each desktop widget is its own
 // DesktopCard (MediaDesktopWidget.qml, SystemDesktopWidget.qml…); this only
@@ -87,6 +88,16 @@ Variants {
                 appearance: root.appearance
                 desktop: monitorScope.desktop
                 stack: monitorStack
+            }
+
+            // Its times follow the 12/24h option of the monitor's bar clock.
+            WorldClockDesktopWidget {
+                appearance: root.appearance
+                desktop: monitorScope.desktop
+                stack: monitorStack
+                twelveHour: BarProfileModel.elementOption(root.appearance.barProfileValue(
+                    root.monitors.barProfileFor(monitorScope.monitorDescription), "barElements"),
+                    "clock", "twelveHour") === true
             }
         }
 

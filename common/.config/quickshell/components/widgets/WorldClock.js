@@ -8,6 +8,11 @@
 const minuteMs = 60 * 1000;
 const dayMs = 24 * 60 * minuteMs;
 
+// The start of the minute `time` falls in.
+function minuteOf(time) {
+    return Math.floor(time / minuteMs) * minuteMs;
+}
+
 // The day number of the wall clock at `offset` minutes from UTC at `now`.
 function dayNumber(now, offset) {
     return Math.floor((now + offset * minuteMs) / dayMs);

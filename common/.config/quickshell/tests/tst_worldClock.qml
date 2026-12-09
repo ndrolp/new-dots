@@ -102,6 +102,12 @@ TestCase {
         compare(WorldClock.rows(zones, known, {}, nextDay, 60, false), []);
     }
 
+    // The widget changes once a minute: the time it shows is the minute's start.
+    function test_theTimeShownIsTheMinutesStart() {
+        compare(WorldClock.minuteOf(Date.UTC(2026, 11, 9, 23, 30, 59, 999)), Date.UTC(2026, 11, 9, 23, 30));
+        compare(WorldClock.minuteOf(Date.UTC(2026, 11, 9, 23, 30)), Date.UTC(2026, 11, 9, 23, 30));
+    }
+
     // Before the zone names are read nothing is flagged.
     function test_withoutTheSystemsZonesYetNoZoneIsFlagged() {
         compare(WorldClock.zoneStatus("Nowhere/Atall", null), "known");
