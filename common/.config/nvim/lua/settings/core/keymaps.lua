@@ -17,13 +17,14 @@ vim.keymap.set("n", "K", vim.lsp.buf.hover, {})
 vim.keymap.set("n", "gd", vim.lsp.buf.definition, { desc = "Go to definition" })
 vim.keymap.set("n", "<leader>la", vim.lsp.buf.code_action, { desc = "Code actions" })
 vim.keymap.set("n", "<leader>ld", vim.diagnostic.open_float, { desc = "Line diagnostics" })
+vim.keymap.set("n", "<leader>lr", vim.lsp.buf.rename, { desc = "Rename" })
 
 -- vim.api.nvim_set_keymap("n", "<leader>R", ":source $MYVIMRC", { noremap = true, silent = true })
 local inlay_hints_enabled = true
 
 function ToggleInlayHints()
-    inlay_hints_enabled = not inlay_hints_enabled
-    vim.lsp.inlay_hint.enable(inlay_hints_enabled)
+	inlay_hints_enabled = not inlay_hints_enabled
+	vim.lsp.inlay_hint.enable(inlay_hints_enabled)
 end
 
 -- Example keymap: <leader>ih to toggle inlay hints
