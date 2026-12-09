@@ -15,6 +15,8 @@ Variants {
     required property var systemMonitor
     // The shell's shared cava (services/Cava.qml).
     required property var cava
+    // The notification history (services/NotificationHistory.qml).
+    required property var notificationHistory
 
     model: Quickshell.screens
 
@@ -87,6 +89,13 @@ Variants {
                 appearance: root.appearance
                 desktop: monitorScope.desktop
                 stack: monitorStack
+            }
+
+            NotificationsDesktopWidget {
+                appearance: root.appearance
+                desktop: monitorScope.desktop
+                stack: monitorStack
+                notificationHistory: root.notificationHistory
             }
         }
 

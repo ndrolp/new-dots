@@ -7,7 +7,8 @@ Place reusable, self-contained visual widgets here.
 Each desktop widget (see *Desktop widget* in `GLOSSARY.md`) is its own
 component, a `DesktopCard` with its `widget` name, size and contents:
 `MediaDesktopWidget.qml`, `SystemDesktopWidget.qml`, `CalendarDesktopWidget.qml`,
-`NetworkDesktopWidget.qml`, `WeatherDesktopWidget.qml` and `CavaDesktopWidget.qml`.
+`NetworkDesktopWidget.qml`, `WeatherDesktopWidget.qml`, `CavaDesktopWidget.qml` and
+`NotificationsDesktopWidget.qml` (what it shows: `NotificationsDesktop.js`).
 `DesktopWidgets.qml` only puts them in each monitor's windows. Placement and
 stacking are shared: a `DesktopCard` is shown while its widget is on (narrow
 it down with `active`), adds itself to the monitor's `DesktopStack`, and
