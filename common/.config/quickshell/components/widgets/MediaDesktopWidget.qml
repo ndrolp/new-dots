@@ -26,18 +26,17 @@ DesktopCard {
     readonly property real shownPosition: dragFraction >= 0 && player
         ? dragFraction * player.length : followed.position
 
-    // Moves playback to `target` seconds. A player that can't take a position
-    // may still seek by an offset (Mpris docs).
+    // Moves playback to `target` seconds (MediaDesktop.seek).
     function seekTo(target) {
         if (!seekable)
             return;
 
-        const clamped = Math.max(0, Math.min(player.length, target));
-        if (player.positionSupported)
-            player.position = clamped;
+        const move = MediaDesktop.seek(target, player, followed.position);
+        if (move.offset === null)
+            player.position = move.position;
         else
-            player.seek(clamped - followed.position);
-        followed.position = clamped;
+            player.seek(move.offset);
+        followed.position = move.position;
     }
 
     widget: "media"

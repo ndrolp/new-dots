@@ -46,4 +46,26 @@ TestCase {
     function test_aLineWithNoWidthSeeksToTheStart() {
         compare(MediaDesktop.seekFraction(10, 0), 0);
     }
+
+    // A seek within a 200 s track, from 50 s: a player that takes a position
+    // is set to it; one that doesn't is moved by an offset (Mpris).
+    function test_aSeekSetsThePositionOrMovesByAnOffset_data() {
+        return [
+            { tag: "taking a position", target: 120, positionSupported: true,
+                seek: { position: 120, offset: null } },
+            { tag: "by an offset", target: 120, positionSupported: false,
+                seek: { position: 120, offset: 70 } },
+            { tag: "backwards by an offset", target: 20, positionSupported: false,
+                seek: { position: 20, offset: -30 } },
+            { tag: "past the end", target: 260, positionSupported: true,
+                seek: { position: 200, offset: null } },
+            { tag: "before the start, by an offset", target: -10, positionSupported: false,
+                seek: { position: 0, offset: -50 } }
+        ];
+    }
+
+    function test_aSeekSetsThePositionOrMovesByAnOffset(data) {
+        compare(MediaDesktop.seek(data.target, { length: 200, positionSupported: data.positionSupported }, 50),
+            data.seek);
+    }
 }

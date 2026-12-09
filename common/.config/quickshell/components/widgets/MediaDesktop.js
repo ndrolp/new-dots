@@ -22,6 +22,18 @@ function inputRegions(cards) {
         });
 }
 
+// How a seek to `target` seconds moves `player` ({ length,
+// positionSupported }) from `current` seconds: to `position`, held within
+// the track; a player that can't take a position may still seek by an
+// offset (Mpris docs), `offset` seconds, else null.
+function seek(target, player, current) {
+    const position = Math.max(0, Math.min(player.length, target));
+    return {
+        position: position,
+        offset: player.positionSupported ? null : position - current
+    };
+}
+
 // The share of the track a press or drag at `x` along the progress line,
 // `width` wide, seeks to: from 0 at its start to 1 at its end, held there
 // past either end.
