@@ -264,6 +264,25 @@ function clockPosition(position, size, area, padding) {
         { offset: 0, height: size.height });
 }
 
+// Where the desktop widgets' window takes clicks: one rectangle per card
+// that has controls (`interactive`) and shows (`active`), in window
+// coordinates, grown to whole pixels so it covers all of the card. Anywhere
+// else clicks go through to the desktop.
+function inputRegions(cards) {
+    return (cards || [])
+        .filter(card => card.interactive && card.active)
+        .map(card => {
+            const x = Math.floor(card.x);
+            const y = Math.floor(card.y);
+            return {
+                x: x,
+                y: y,
+                width: Math.ceil(card.x + card.width) - x,
+                height: Math.ceil(card.y + card.height) - y
+            };
+        });
+}
+
 // The stored position of a row and column (see placementOf).
 function positionOf(vertical, horizontal) {
     return vertical === "center" && horizontal === "center" ? "center" : vertical + "-" + horizontal;

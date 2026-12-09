@@ -2,7 +2,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import QtQuick
-import "MediaDesktop.js" as MediaDesktop
+import "../../config/DesktopWidgetsModel.js" as DesktopWidgetsModel
 import "../../config/BarProfileModel.js" as BarProfileModel
 
 // The desktop widgets of every monitor. Each desktop widget is its own
@@ -44,13 +44,13 @@ Variants {
 
         // Where the cards' window takes clicks: over each card with controls
         // while it shows, following it as it moves, resizes or hides
-        // (MediaDesktop.inputRegions). The window stays on the bottom layer,
+        // (DesktopWidgetsModel.inputRegions). The window stays on the bottom layer,
         // so other windows still cover it, and clicks anywhere else reach
         // the desktop.
         Variants {
             id: cardInputRegions
 
-            model: MediaDesktop.inputRegions(monitorStack.cards.map(card => ({
+            model: DesktopWidgetsModel.inputRegions(monitorStack.cards.map(card => ({
                 interactive: card.interactive,
                 active: card.active,
                 x: card.x,
