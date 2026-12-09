@@ -765,7 +765,9 @@ const migrationSteps = [
     seedWorkspaceRadius, splitBarBorder, seedWorkspaceVerticalPadding,
     seedIconSize, seedGroupPadding, singleBarStyle, capsulePlacesFromShownElements,
     textVisibleFromLegacyOptions, pomodoroBesideTheClock, seedCapsuleNotifications,
-    pomodoroLiveRight, privacyAfterRecording, dropWorkspacePadding
+    pomodoroLiveRight, privacyAfterRecording, dropWorkspacePadding,
+    // Step 24: the Disks desktop widget.
+    seedDesktopWidget("disks", { enabled: false, position: "top-right" })
 ];
 const schemaVersion = migrationSteps.length;
 

@@ -50,6 +50,10 @@
                     "shadow": true,
                     "width": 837
                 },
+                "disks": {
+                    "enabled": false,
+                    "position": "top-right"
+                },
                 "edgePadding": 28,
                 "media": {
                     "enabled": false,
@@ -106,6 +110,10 @@
                     "shadow": true,
                     "width": 735
                 },
+                "disks": {
+                    "enabled": false,
+                    "position": "top-right"
+                },
                 "edgePadding": 14,
                 "media": {
                     "enabled": false,
@@ -152,6 +160,10 @@
                 "calendar": {
                     "enabled": false,
                     "position": "top-left"
+                },
+                "disks": {
+                    "enabled": false,
+                    "position": "top-right"
                 },
                 "media": {
                     "enabled": true,
@@ -206,6 +218,10 @@
                     "progressColor": "accent",
                     "shadow": true,
                     "width": 836
+                },
+                "disks": {
+                    "enabled": false,
+                    "position": "top-right"
                 },
                 "edgePadding": 28,
                 "media": {
