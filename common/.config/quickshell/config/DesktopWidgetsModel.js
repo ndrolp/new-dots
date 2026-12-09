@@ -52,6 +52,10 @@ const desktopWidgets = [
             enabled: false, position: "bottom-center", width: 360, height: 80, barCount: 32,
             color: "white", shadow: true, mediaInfo: false, progress: "off", progressColor: "accent"
         }
+    },
+    {
+        name: "battery", label: "Battery", icon: "󰁹",
+        defaults: { enabled: false, position: "top-right" }
     }
 ];
 

@@ -39,7 +39,8 @@ TestCase {
         cava: {
             enabled: false, position: "bottom-center", width: 360, height: 80, barCount: 32,
             color: "white", shadow: true, mediaInfo: false, progress: "off", progressColor: "accent"
-        }
+        },
+        battery: { enabled: false, position: "top-right" }
     })
 
     function test_migrationMarksTheFilesWithTheSchemaVersion() {
@@ -210,7 +211,7 @@ TestCase {
         const updated = DesktopWidgetsModel.moveDesktopWidget(displaySettings, aoc, "media", -1);
 
         compare(DesktopWidgetsModel.desktopWidgetOrder(updated[aoc].desktopWidgets),
-            ["media", "calendar", "weather", "network", "system", "cava"]);
+            ["media", "calendar", "weather", "network", "system", "cava", "battery"]);
         compare(updated[samsung].desktopWidgets.order, liveDesktop.order);
         compare(DesktopWidgetsModel.moveDesktopWidget(updated, aoc, "media", -1), updated);
     }
@@ -255,6 +256,26 @@ TestCase {
         compare(DesktopWidgetsModel.cavaExtraHeight(Object.assign({}, cava, { mediaInfo: true }), 13), 10 + cover);
         compare(DesktopWidgetsModel.cavaExtraHeight(
             Object.assign({}, cava, { mediaInfo: true, progress: "line" }), 13), 21 + cover);
+    }
+
+    // The schema version of files saved before the Battery desktop widget came
+    // (its step's index in SchemaMigrations.migrationSteps).
+    readonly property int beforeBattery: 23
+
+    function test_monitorsSavedBeforeTheBatteryWidgetGetItOffAtTopRight() {
+        const saved = migrateFixtures();
+        const displaySettings = saved.monitors.displaySettings;
+        for (const monitorName in displaySettings)
+            delete displaySettings[monitorName].desktopWidgets.battery;
+        displaySettings[aoc].desktopWidgets.battery = { enabled: true };
+        saved.appearance.schemaVersion = beforeBattery;
+
+        const migrated = SchemaMigrations.migrate(saved.appearance, saved.monitors).monitors.displaySettings;
+
+        compare(migrated[philips].desktopWidgets.battery, { enabled: false, position: "top-right" });
+        compare(migrated[samsung].desktopWidgets.battery, { enabled: false, position: "top-right" });
+        compare(migrated[aoc].desktopWidgets.battery, { enabled: true, position: "top-right" });
+        compare(migrated[philips].desktopWidgets.order, liveDesktop.order);
     }
 
     function test_theCoverGrowsWithTheTextSize() {

@@ -34,6 +34,10 @@
                     "position": "bottom-right",
                     "size": 119
                 },
+                "battery": {
+                    "enabled": false,
+                    "position": "top-right"
+                },
                 "calendar": {
                     "enabled": false,
                     "position": "top-left"
@@ -89,6 +93,10 @@
                     "opacity": 100,
                     "position": "bottom-right",
                     "size": 96
+                },
+                "battery": {
+                    "enabled": false,
+                    "position": "top-right"
                 },
                 "calendar": {
                     "enabled": false,
@@ -149,6 +157,10 @@
                     "position": "top-center",
                     "size": 96
                 },
+                "battery": {
+                    "enabled": false,
+                    "position": "top-right"
+                },
                 "calendar": {
                     "enabled": false,
                     "position": "top-left"
@@ -190,6 +202,10 @@
                     "opacity": 100,
                     "position": "bottom-right",
                     "size": 96
+                },
+                "battery": {
+                    "enabled": false,
+                    "position": "top-right"
                 },
                 "calendar": {
                     "enabled": false,

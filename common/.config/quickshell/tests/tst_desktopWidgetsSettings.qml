@@ -118,6 +118,21 @@ TestCase {
         compare(media.checked, true);
     }
 
+    function test_theBatteryWidgetIsOffAtTopRightWithItsSwitchAndPosition() {
+        const built = make();
+        const battery = switchRow(built.item, "Battery");
+        const placement = placementOf(battery);
+
+        compare(battery.checked, false);
+        compare(placement.label, "Battery position");
+        compare(placement.vertical.value, "top");
+        compare(placement.horizontal.value, "right");
+
+        battery.toggled();
+
+        compare(widgetsOf(built).battery.enabled, true);
+    }
+
     // A desktop widget's placement sits beside its switch: one segmented
     // choice for the row (top, center, bottom) and one for the column.
     function placementOf(row) {
@@ -256,16 +271,16 @@ TestCase {
         const up = buttons(built.item, "󰁝");
         const down = buttons(built.item, "󰁅");
 
-        compare(up.length, 6);
-        compare(down.length, 6);
+        compare(up.length, 7);
+        compare(down.length, 7);
         verify(textShown(built.item, "1. Media"));
         verify(!up[0].enabled, "the first can't move up");
-        verify(!down[5].enabled, "the last can't move down");
+        verify(!down[6].enabled, "the last can't move down");
 
         down[0].activated();
 
         compare(built.monitors.desktopWidgetOrder("DELL U2720Q"),
-            ["system", "media", "calendar", "network", "weather", "cava"]);
+            ["system", "media", "calendar", "network", "weather", "cava", "battery"]);
         verify(textShown(built.item, "1. System"));
         verify(textShown(built.item, "2. Media"));
     }
@@ -335,10 +350,15 @@ TestCase {
         compare(all(media.parent, child => child.label === "Cava width" && child.visible).length, 0);
     }
 
-    // Every widget's grid builds the Cava rows hidden; the Cava grid is last.
+    // Every widget's grid builds the Cava rows hidden; this is the Cava grid's.
     function field(item, label) {
-        const found = all(item, child => child.label === label && child.small !== undefined);
-        return found[found.length - 1];
+        const inCavaGrid = child => {
+            let grid = child.parent;
+            while (grid && !(grid.modelData && grid.modelData.widget))
+                grid = grid.parent;
+            return !!grid && grid.modelData.widget === "cava";
+        };
+        return all(item, child => child.label === label && child.small !== undefined && inCavaGrid(child))[0];
     }
 
     function test_theCavaWidgetHasMediaInfoAndAProgressStyle() {
