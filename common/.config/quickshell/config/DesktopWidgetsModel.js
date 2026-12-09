@@ -54,6 +54,10 @@ const desktopWidgets = [
         }
     },
     {
+        name: "notifications", label: "Notifications", icon: "󰂚",
+        defaults: { enabled: false, position: "bottom-right" }
+    },
+    {
         name: "battery", label: "Battery", icon: "󰁹",
         defaults: { enabled: false, position: "top-right" }
     }

@@ -271,16 +271,16 @@ TestCase {
         const up = buttons(built.item, "󰁝");
         const down = buttons(built.item, "󰁅");
 
-        compare(up.length, 7);
-        compare(down.length, 7);
+        compare(up.length, 8);
+        compare(down.length, 8);
         verify(textShown(built.item, "1. Media"));
         verify(!up[0].enabled, "the first can't move up");
-        verify(!down[6].enabled, "the last can't move down");
+        verify(!down[7].enabled, "the last can't move down");
 
         down[0].activated();
 
         compare(built.monitors.desktopWidgetOrder("DELL U2720Q"),
-            ["system", "media", "calendar", "network", "weather", "cava", "battery"]);
+            ["system", "media", "calendar", "network", "weather", "cava", "notifications", "battery"]);
         verify(textShown(built.item, "1. System"));
         verify(textShown(built.item, "2. Media"));
     }
@@ -351,14 +351,18 @@ TestCase {
     }
 
     // Every widget's grid builds the Cava rows hidden; this is the Cava grid's.
+    function inCavaGrid(child) {
+        for (let parent = child.parent; parent; parent = parent.parent) {
+            if (parent.modelData !== undefined && parent.modelData !== null
+                    && parent.modelData.widget !== undefined)
+                return parent.modelData.widget === "cava";
+        }
+        return false;
+    }
+
     function field(item, label) {
-        const inCavaGrid = child => {
-            let grid = child.parent;
-            while (grid && !(grid.modelData && grid.modelData.widget))
-                grid = grid.parent;
-            return !!grid && grid.modelData.widget === "cava";
-        };
-        return all(item, child => child.label === label && child.small !== undefined && inCavaGrid(child))[0];
+        return all(item, child => child.label === label && child.small !== undefined
+            && inCavaGrid(child))[0];
     }
 
     function test_theCavaWidgetHasMediaInfoAndAProgressStyle() {

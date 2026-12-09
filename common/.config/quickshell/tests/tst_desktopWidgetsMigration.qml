@@ -40,6 +40,7 @@ TestCase {
             enabled: false, position: "bottom-center", width: 360, height: 80, barCount: 32,
             color: "white", shadow: true, mediaInfo: false, progress: "off", progressColor: "accent"
         },
+        notifications: { enabled: false, position: "bottom-right" },
         battery: { enabled: false, position: "top-right" }
     })
 
@@ -211,7 +212,7 @@ TestCase {
         const updated = DesktopWidgetsModel.moveDesktopWidget(displaySettings, aoc, "media", -1);
 
         compare(DesktopWidgetsModel.desktopWidgetOrder(updated[aoc].desktopWidgets),
-            ["media", "calendar", "weather", "network", "system", "cava", "battery"]);
+            ["media", "calendar", "weather", "network", "system", "cava", "notifications", "battery"]);
         compare(updated[samsung].desktopWidgets.order, liveDesktop.order);
         compare(DesktopWidgetsModel.moveDesktopWidget(updated, aoc, "media", -1), updated);
     }
@@ -260,7 +261,7 @@ TestCase {
 
     // The schema version of files saved before the Battery desktop widget came
     // (its step's index in SchemaMigrations.migrationSteps).
-    readonly property int beforeBattery: 23
+    readonly property int beforeBattery: 24
 
     function test_monitorsSavedBeforeTheBatteryWidgetGetItOffAtTopRight() {
         const saved = migrateFixtures();

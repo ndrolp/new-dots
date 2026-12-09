@@ -766,7 +766,9 @@ const migrationSteps = [
     seedIconSize, seedGroupPadding, singleBarStyle, capsulePlacesFromShownElements,
     textVisibleFromLegacyOptions, pomodoroBesideTheClock, seedCapsuleNotifications,
     pomodoroLiveRight, privacyAfterRecording, dropWorkspacePadding,
-    // Step 24: the Battery desktop widget, off, at top-right.
+    // Step 24: the Notifications desktop widget.
+    seedDesktopWidget("notifications", { enabled: false, position: "bottom-right" }),
+    // Step 25: the Battery desktop widget, off, at top-right.
     seedDesktopWidget("battery", { enabled: false, position: "top-right" })
 ];
 const schemaVersion = migrationSteps.length;
