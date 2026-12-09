@@ -91,7 +91,8 @@
                 "worldClock": {
                     "enabled": false,
                     "position": "top-left",
-                    "zones": []
+                    "zones": [
+                    ]
                 }
             }
         },
@@ -163,7 +164,8 @@
                 "worldClock": {
                     "enabled": false,
                     "position": "top-left",
-                    "zones": []
+                    "zones": [
+                    ]
                 }
             }
         },
@@ -184,17 +186,30 @@
                     "size": 96
                 },
                 "battery": {
-                    "enabled": false,
+                    "enabled": true,
                     "position": "top-right"
                 },
                 "calendar": {
                     "enabled": false,
                     "position": "top-left"
                 },
-                "disks": {
+                "cava": {
+                    "barCount": 32,
+                    "color": "white",
                     "enabled": false,
+                    "height": 80,
+                    "mediaInfo": false,
+                    "position": "bottom-center",
+                    "progress": "off",
+                    "progressColor": "accent",
+                    "shadow": true,
+                    "width": 360
+                },
+                "disks": {
+                    "enabled": true,
                     "position": "top-right"
                 },
+                "edgePadding": 28,
                 "media": {
                     "enabled": true,
                     "position": "bottom-left"
@@ -215,7 +230,7 @@
                     "system"
                 ],
                 "system": {
-                    "enabled": false,
+                    "enabled": true,
                     "position": "bottom-left"
                 },
                 "weather": {
@@ -226,7 +241,8 @@
                 "worldClock": {
                     "enabled": false,
                     "position": "top-left",
-                    "zones": []
+                    "zones": [
+                    ]
                 }
             }
         },
@@ -298,7 +314,8 @@
                 "worldClock": {
                     "enabled": false,
                     "position": "top-left",
-                    "zones": []
+                    "zones": [
+                    ]
                 }
             }
         }

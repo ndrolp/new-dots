@@ -369,6 +369,8 @@
                         "enabled": true,
                         "id": "media",
                         "options": {
+                            "iconVisible": true,
+                            "restIconVisible": true,
                             "restTextVisible": true,
                             "textVisible": true
                         }
@@ -390,12 +392,24 @@
                     {
                         "enabled": false,
                         "id": "systemMonitor",
-                        "joinPrevious": true
+                        "joinPrevious": true,
+                        "options": {
+                            "iconVisible": true,
+                            "restIconVisible": true,
+                            "restTextVisible": true,
+                            "textVisible": true
+                        }
                     },
                     {
                         "enabled": false,
                         "id": "currentApp",
-                        "joinPrevious": true
+                        "joinPrevious": true,
+                        "options": {
+                            "iconVisible": true,
+                            "restIconVisible": true,
+                            "restTextVisible": true,
+                            "textVisible": true
+                        }
                     },
                     {
                         "enabled": false,
@@ -440,7 +454,11 @@
                         "id": "audio",
                         "joinPrevious": true,
                         "options": {
-                            "meterVisible": false
+                            "iconVisible": true,
+                            "meterVisible": false,
+                            "restIconVisible": true,
+                            "restTextVisible": true,
+                            "textVisible": true
                         }
                     },
                     {
@@ -458,6 +476,8 @@
                         "id": "battery",
                         "joinPrevious": true,
                         "options": {
+                            "iconVisible": true,
+                            "restIconVisible": true,
                             "restTextVisible": true,
                             "textVisible": true
                         }
@@ -465,7 +485,14 @@
                     {
                         "enabled": true,
                         "id": "clock",
-                        "joinPrevious": true
+                        "joinPrevious": true,
+                        "options": {
+                            "iconVisible": true,
+                            "restIconVisible": false,
+                            "restTextVisible": true,
+                            "textVisible": true,
+                            "twelveHour": false
+                        }
                     },
                     {
                         "enabled": true,
@@ -483,7 +510,13 @@
                     {
                         "enabled": true,
                         "id": "recording",
-                        "joinPrevious": true
+                        "joinPrevious": true,
+                        "options": {
+                            "iconVisible": true,
+                            "restIconVisible": true,
+                            "restTextVisible": true,
+                            "textVisible": true
+                        }
                     },
                     {
                         "enabled": true,
@@ -507,14 +540,36 @@
                 ]
             },
             "barHeight": 30,
-            "barOpacity": 55,
+            "barOpacity": 79,
+            "barPosition": "top",
             "barStyle": "transparent",
             "capsuleNotifications": false,
+            "capsulePlaces": {
+                "appMenu": "hidden",
+                "arch": "hidden",
+                "audio": "hidden",
+                "battery": "liveRight",
+                "bluetooth": "hidden",
+                "cava": "hidden",
+                "clock": "shown",
+                "currentApp": "hidden",
+                "keepAwake": "hidden",
+                "media": "liveLeft",
+                "network": "hidden",
+                "notifications": "hidden",
+                "pomodoro": "liveRight",
+                "privacy": "liveRight",
+                "recording": "liveRight",
+                "systemMonitor": "hidden",
+                "tray": "hidden"
+            },
+            "capsuleVerticalPadding": 0,
             "elementBorder": true,
             "elementVerticalPadding": 8,
             "groupBorder": true,
             "groupHorizontalPadding": 4,
             "groupRadius": 31,
+            "groupVerticalPadding": 0,
             "horizontalPadding": 13,
             "iconSize": 13,
             "pillVerticalPadding": 2,
