@@ -1,6 +1,8 @@
 import QtQuick
 import "." as Panels
+import "../../config" as Config
 import "../../config/DesktopWidgetsModel.js" as DesktopWidgetsModel
+import "../widgets/WorldClock.js" as WorldClock
 
 // The desktop widgets of one monitor: each one turned on or off with a switch
 // row, its placement a segmented choice and its other settings two per line.
@@ -16,12 +18,26 @@ Column {
     readonly property var widgetLabels: DesktopWidgetsModel.widgetLabels
     // The glyph before each desktop widget's settings.
     readonly property var widgetIcons: DesktopWidgetsModel.widgetIcons
+    // The zone names the system knows (WorldClock.zoneNames), to flag the
+    // World clock's unknown zones; null until read, and then none is flagged.
+    property var knownZones: null
 
     width: parent ? parent.width : 0
     spacing: 12
 
+    Config.Theme {
+        id: theme
+    }
+
     function setWidget(widget, key, value) {
         monitors.setDesktopWidgetSetting(monitorName, widget, key, value);
+    }
+
+    // The World clock's zones with `change` made to a copy of them.
+    function editZones(change) {
+        const zones = JSON.parse(JSON.stringify(desktop.worldClock.zones || []));
+        change(zones);
+        setWidget("worldClock", "zones", zones);
     }
 
     // Where a desktop widget sits on the monitor, under its label, as two
@@ -182,141 +198,224 @@ Column {
         Repeater {
             model: Object.keys(root.widgetLabels).map(widget => ({ label: root.widgetLabels[widget], widget: widget }))
 
-            delegate: Panels.SettingsGrid {
-                id: widgetGrid
+            // A widget's short settings two per line, then its lists full
+            // width (the World clock's zones).
+            delegate: Column {
+                id: widgetBlock
 
                 required property var modelData
 
                 width: parent.width
-                rowSpacing: 4
+                spacing: 14
 
-                Panels.SettingsSwitchRow {
-                    width: widgetGrid.cellWidth
-                    appearance: root.appearance
-                    label: widgetGrid.modelData.label
-                    icon: root.widgetIcons[widgetGrid.modelData.widget]
-                    checked: root.desktop[widgetGrid.modelData.widget].enabled
-                    onToggled: root.setWidget(widgetGrid.modelData.widget, "enabled",
-                        !root.desktop[widgetGrid.modelData.widget].enabled)
-                }
+                Panels.SettingsGrid {
+                    id: widgetGrid
 
-                Placement {
-                    width: widgetGrid.cellWidth
-                    label: widgetGrid.modelData.label + " position"
-                    icon: "󰆾"
-                    widget: widgetGrid.modelData.widget
-                }
+                    readonly property var modelData: widgetBlock.modelData
 
-                // The Cava widget's size, bars, color and shadow.
-                Repeater {
-                    model: widgetGrid.modelData.widget === "cava" ? [
-                        { label: "Cava width", icon: "", from: 80, to: 1600, key: "width" },
-                        { label: "Cava height", icon: "", from: 20, to: 400, key: "height" },
-                        { label: "Cava bars", icon: "", from: 8, to: 96, key: "barCount" }
-                    ] : []
+                    width: parent.width
+                    rowSpacing: 4
 
-                    delegate: Panels.SettingsNumber {
-                        required property var modelData
-
+                    Panels.SettingsSwitchRow {
                         width: widgetGrid.cellWidth
                         appearance: root.appearance
-                        label: modelData.label
-                        icon: modelData.icon
-                        from: modelData.from
-                        to: modelData.to
-                        value: root.desktop.cava[modelData.key]
-                        onEdited: number => root.setWidget("cava", modelData.key, number)
+                        label: widgetGrid.modelData.label
+                        icon: root.widgetIcons[widgetGrid.modelData.widget]
+                        checked: root.desktop[widgetGrid.modelData.widget].enabled
+                        onToggled: root.setWidget(widgetGrid.modelData.widget, "enabled",
+                            !root.desktop[widgetGrid.modelData.widget].enabled)
+                    }
+
+                    Placement {
+                        width: widgetGrid.cellWidth
+                        label: widgetGrid.modelData.label + " position"
+                        icon: "󰆾"
+                        widget: widgetGrid.modelData.widget
+                    }
+
+                    // The Cava widget's size, bars, color and shadow.
+                    Repeater {
+                        model: widgetGrid.modelData.widget === "cava" ? [
+                            { label: "Cava width", icon: "", from: 80, to: 1600, key: "width" },
+                            { label: "Cava height", icon: "", from: 20, to: 400, key: "height" },
+                            { label: "Cava bars", icon: "", from: 8, to: 96, key: "barCount" }
+                        ] : []
+
+                        delegate: Panels.SettingsNumber {
+                            required property var modelData
+
+                            width: widgetGrid.cellWidth
+                            appearance: root.appearance
+                            label: modelData.label
+                            icon: modelData.icon
+                            from: modelData.from
+                            to: modelData.to
+                            value: root.desktop.cava[modelData.key]
+                            onEdited: number => root.setWidget("cava", modelData.key, number)
+                        }
+                    }
+
+                    Panels.SettingsField {
+                        width: widgetGrid.cellWidth
+                        visible: widgetGrid.modelData.widget === "cava"
+                        appearance: root.appearance
+                        label: "Cava color"
+                        icon: ""
+
+                        Panels.SettingsChoiceList {
+                            width: parent.width
+                            appearance: root.appearance
+                            options: DesktopWidgetsModel.cavaColors.map(color => ({
+                                label: color.charAt(0).toUpperCase() + color.slice(1), value: color
+                            }))
+                            value: root.desktop.cava.color
+                            onChosen: color => root.setWidget("cava", "color", color)
+                        }
+                    }
+
+                    Panels.SettingsSwitchRow {
+                        width: widgetGrid.cellWidth
+                        visible: widgetGrid.modelData.widget === "cava"
+                        appearance: root.appearance
+                        label: "Cava shadow"
+                        icon: ""
+                        checked: root.desktop.cava.shadow
+                        onToggled: root.setWidget("cava", "shadow", !root.desktop.cava.shadow)
+                    }
+
+                    // What the Cava widget shows of the track that plays.
+                    Panels.SettingsSwitchRow {
+                        width: widgetGrid.cellWidth
+                        visible: widgetGrid.modelData.widget === "cava"
+                        appearance: root.appearance
+                        label: "Cava media info"
+                        icon: "󰎈"
+                        checked: root.desktop.cava.mediaInfo
+                        onToggled: root.setWidget("cava", "mediaInfo", !root.desktop.cava.mediaInfo)
+                    }
+
+                    Panels.SettingsField {
+                        width: widgetGrid.cellWidth
+                        visible: widgetGrid.modelData.widget === "cava"
+                        appearance: root.appearance
+                        label: "Cava progress"
+                        icon: ""
+
+                        Panels.SettingsChoice {
+                            width: parent.width
+                            appearance: root.appearance
+                            options: DesktopWidgetsModel.cavaProgressStyles.map(style => ({
+                                label: style.charAt(0).toUpperCase() + style.slice(1), value: style
+                            }))
+                            value: root.desktop.cava.progress
+                            onChosen: style => root.setWidget("cava", "progress", style)
+                        }
+                    }
+
+                    Panels.SettingsField {
+                        width: widgetGrid.cellWidth
+                        visible: widgetGrid.modelData.widget === "cava" && root.desktop.cava.progress !== "off"
+                        appearance: root.appearance
+                        label: "Cava progress color"
+                        icon: ""
+
+                        Panels.SettingsChoiceList {
+                            width: parent.width
+                            appearance: root.appearance
+                            options: DesktopWidgetsModel.cavaColors.map(color => ({
+                                label: color.charAt(0).toUpperCase() + color.slice(1), value: color
+                            }))
+                            value: root.desktop.cava.progressColor
+                            onChosen: color => root.setWidget("cava", "progressColor", color)
+                        }
+                    }
+
+                    // The weather widget's location.
+                    Panels.SettingsField {
+                        width: widgetGrid.cellWidth
+                        visible: widgetGrid.modelData.widget === "weather"
+                        appearance: root.appearance
+                        label: "Location"
+                        icon: ""
+
+                        Panels.SettingsInput {
+                            width: parent.width
+                            appearance: root.appearance
+                            text: root.desktop.weather.location
+                            onEdited: text => root.setWidget("weather", "location", text.trim())
+                        }
                     }
                 }
 
+                // The World clock's zones: a row each with its zone (an IANA
+                // name), an optional label and a remove button; a zone the system
+                // doesn't know is flagged under it.
                 Panels.SettingsField {
-                    width: widgetGrid.cellWidth
-                    visible: widgetGrid.modelData.widget === "cava"
+                    width: parent.width
+                    visible: widgetBlock.modelData.widget === "worldClock"
                     appearance: root.appearance
-                    label: "Cava color"
-                    icon: ""
+                    label: "World clock zones"
+                    icon: "󰥔"
 
-                    Panels.SettingsChoiceList {
-                        width: parent.width
-                        appearance: root.appearance
-                        options: DesktopWidgetsModel.cavaColors.map(color => ({
-                            label: color.charAt(0).toUpperCase() + color.slice(1), value: color
-                        }))
-                        value: root.desktop.cava.color
-                        onChosen: color => root.setWidget("cava", "color", color)
+                    Repeater {
+                        model: root.desktop.worldClock.zones || []
+
+                        delegate: Column {
+                            id: zoneRow
+
+                            required property var modelData
+                            required property int index
+                            readonly property string zoneStatus: WorldClock.zoneStatus(modelData.zone, root.knownZones)
+
+                            width: parent.width
+                            spacing: 4
+
+                            Row {
+                                width: parent.width
+                                spacing: 8
+
+                                Panels.SettingsInput {
+                                    width: parent.width - zoneLabel.width - removeZone.width - parent.spacing * 2
+                                    appearance: root.appearance
+                                    text: zoneRow.modelData.zone
+                                    placeholderText: "America/Mexico_City"
+                                    onEdited: text => root.editZones(zones => zones[zoneRow.index].zone = text.trim())
+                                }
+
+                                Panels.SettingsInput {
+                                    id: zoneLabel
+
+                                    width: Math.round(parent.width * 0.3)
+                                    appearance: root.appearance
+                                    text: zoneRow.modelData.label
+                                    placeholderText: "Label"
+                                    onEdited: text => root.editZones(zones => zones[zoneRow.index].label = text.trim())
+                                }
+
+                                Panels.SettingsButton {
+                                    id: removeZone
+
+                                    appearance: root.appearance
+                                    label: "Remove"
+                                    labelColor: theme.red
+                                    onActivated: root.editZones(zones => zones.splice(zoneRow.index, 1))
+                                }
+                            }
+
+                            Panels.SettingsHint {
+                                visible: zoneRow.zoneStatus === "unknown"
+                                appearance: root.appearance
+                                text: "Unknown zone"
+                                color: theme.red
+                            }
+                        }
                     }
-                }
 
-                Panels.SettingsSwitchRow {
-                    width: widgetGrid.cellWidth
-                    visible: widgetGrid.modelData.widget === "cava"
-                    appearance: root.appearance
-                    label: "Cava shadow"
-                    icon: ""
-                    checked: root.desktop.cava.shadow
-                    onToggled: root.setWidget("cava", "shadow", !root.desktop.cava.shadow)
-                }
-
-                // What the Cava widget shows of the track that plays.
-                Panels.SettingsSwitchRow {
-                    width: widgetGrid.cellWidth
-                    visible: widgetGrid.modelData.widget === "cava"
-                    appearance: root.appearance
-                    label: "Cava media info"
-                    icon: "󰎈"
-                    checked: root.desktop.cava.mediaInfo
-                    onToggled: root.setWidget("cava", "mediaInfo", !root.desktop.cava.mediaInfo)
-                }
-
-                Panels.SettingsField {
-                    width: widgetGrid.cellWidth
-                    visible: widgetGrid.modelData.widget === "cava"
-                    appearance: root.appearance
-                    label: "Cava progress"
-                    icon: ""
-
-                    Panels.SettingsChoice {
-                        width: parent.width
+                    Panels.SettingsButton {
                         appearance: root.appearance
-                        options: DesktopWidgetsModel.cavaProgressStyles.map(style => ({
-                            label: style.charAt(0).toUpperCase() + style.slice(1), value: style
-                        }))
-                        value: root.desktop.cava.progress
-                        onChosen: style => root.setWidget("cava", "progress", style)
-                    }
-                }
-
-                Panels.SettingsField {
-                    width: widgetGrid.cellWidth
-                    visible: widgetGrid.modelData.widget === "cava" && root.desktop.cava.progress !== "off"
-                    appearance: root.appearance
-                    label: "Cava progress color"
-                    icon: ""
-
-                    Panels.SettingsChoiceList {
-                        width: parent.width
-                        appearance: root.appearance
-                        options: DesktopWidgetsModel.cavaColors.map(color => ({
-                            label: color.charAt(0).toUpperCase() + color.slice(1), value: color
-                        }))
-                        value: root.desktop.cava.progressColor
-                        onChosen: color => root.setWidget("cava", "progressColor", color)
-                    }
-                }
-
-                // The weather widget's location.
-                Panels.SettingsField {
-                    width: widgetGrid.cellWidth
-                    visible: widgetGrid.modelData.widget === "weather"
-                    appearance: root.appearance
-                    label: "Location"
-                    icon: ""
-
-                    Panels.SettingsInput {
-                        width: parent.width
-                        appearance: root.appearance
-                        text: root.desktop.weather.location
-                        onEdited: text => root.setWidget("weather", "location", text.trim())
+                        label: "󰐕  Add zone"
+                        labelColor: theme.accent
+                        onActivated: root.editZones(zones => zones.push({ zone: "", label: "" }))
                     }
                 }
             }

@@ -8,14 +8,17 @@ Each desktop widget (see *Desktop widget* in `GLOSSARY.md`) is its own
 component, a `DesktopCard` with its `widget` name, size and contents:
 `MediaDesktopWidget.qml`, `SystemDesktopWidget.qml`, `CalendarDesktopWidget.qml`,
 `NetworkDesktopWidget.qml`, `WeatherDesktopWidget.qml`, `CavaDesktopWidget.qml`,
-`NotificationsDesktopWidget.qml` (what it shows: `NotificationsDesktop.js`) and
-`BatteryDesktopWidget.qml` (`BatteryDesktop.js`).
+`NotificationsDesktopWidget.qml` (what it shows: `NotificationsDesktop.js`),
+`BatteryDesktopWidget.qml` (`BatteryDesktop.js`) and
+`WorldClockDesktopWidget.qml`.
 `DesktopWidgets.qml` only puts them in each monitor's windows. Placement and
 stacking are shared: a `DesktopCard` is shown while its widget is on (narrow
 it down with `active`), adds itself to the monitor's `DesktopStack`, and
 takes its place from its own height and the stack order
 (`DesktopWidgetsModel.stackPlace`), whichever window it is in.
 `FollowedPlayer.qml` is the player the Media and Cava widgets follow.
+`SystemTimeZones.qml` is the system's zone names, for the World clock and its
+settings.
 `DisksDesktopWidget.qml` is the Disks widget; `Disks.js` finds its disks in
 df's output.
 

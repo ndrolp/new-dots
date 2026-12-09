@@ -771,7 +771,9 @@ const migrationSteps = [
     // Step 25: the Disks desktop widget.
     seedDesktopWidget("disks", { enabled: false, position: "top-right" }),
     // Step 26: the Battery desktop widget, off, at top-right.
-    seedDesktopWidget("battery", { enabled: false, position: "top-right" })
+    seedDesktopWidget("battery", { enabled: false, position: "top-right" }),
+    // Step 27: the World clock desktop widget.
+    seedDesktopWidget("worldClock", { enabled: false, position: "top-left", zones: [] })
 ];
 const schemaVersion = migrationSteps.length;
 

@@ -87,6 +87,11 @@
                     "enabled": false,
                     "location": "Ourense, ES",
                     "position": "top-center"
+                },
+                "worldClock": {
+                    "enabled": false,
+                    "position": "top-left",
+                    "zones": []
                 }
             }
         },
@@ -154,6 +159,11 @@
                     "enabled": false,
                     "location": "Ourense, ES",
                     "position": "bottom-left"
+                },
+                "worldClock": {
+                    "enabled": false,
+                    "position": "top-left",
+                    "zones": []
                 }
             }
         },
@@ -212,6 +222,11 @@
                     "enabled": false,
                     "location": "Ourense, ES",
                     "position": "bottom-left"
+                },
+                "worldClock": {
+                    "enabled": false,
+                    "position": "top-left",
+                    "zones": []
                 }
             }
         },
@@ -279,6 +294,11 @@
                     "enabled": false,
                     "location": "Ourense, ES",
                     "position": "bottom-left"
+                },
+                "worldClock": {
+                    "enabled": false,
+                    "position": "top-left",
+                    "zones": []
                 }
             }
         }

@@ -49,7 +49,13 @@ pseudo filesystems or boot partitions, and their used / total
 (`components/widgets/Disks.js`, `tst_disks.qml`), and what the
 Battery desktop widget shows: whether there is a battery, the charge and its
 state, the time to full or to empty and the power profile
-(`components/widgets/BatteryDesktop.js`, `tst_batteryDesktop.qml`). They also cover
+(`components/widgets/BatteryDesktop.js`, `tst_batteryDesktop.qml`), and what the
+World clock desktop widget shows: each zone's time in the bar clock's format,
+"+1" / "−1" when it is on another day, and which zones the system's tz
+database knows, unknown ones skipped on the desktop and flagged in settings
+(`components/widgets/WorldClock.js`, `tst_worldClock.qml`; reading the
+database and asking `date` for the offsets need Quickshell and aren't tested
+here). They also cover
 the popups: what a Bar position means for what is laid out from the bar
 (`components/BarPosition.js`), where a popup opens on each Bar position, the
 stretch of the bar that opens it, how wide its contents are, and that a popup
