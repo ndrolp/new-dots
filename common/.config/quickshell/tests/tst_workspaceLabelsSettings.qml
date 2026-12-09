@@ -4,8 +4,8 @@ import "../config/Motion.js" as Motion
 import "../components/panels" as Panels
 import "../config" as Config
 
-// The Workspace Labels section, built from the settings parts: the glyphs
-// switch as a switch row and the labels for workspaces 1-20 as short hairline
+// The Workspace Labels section, built from the settings parts: the style as
+// a choice between numbers and GNOME's dots, the glyphs switch as a switch row and the labels for workspaces 1-20 as short hairline
 // fields, several per line.
 TestCase {
     name: "WorkspaceLabelsSettings"
@@ -51,11 +51,12 @@ TestCase {
                 property int textSize: 13
                 readonly property var motion: Motion.motion(false)
                 property var glyphs: ["", "", "", ""]
+                property string style: "numbers"
                 property var saved: []
 
                 // The stored glyphs themselves, as the shell hands them out.
                 function barElementOption(element, option) {
-                    return option === "glyphs" ? glyphs : true;
+                    return option === "glyphs" ? glyphs : option === "style" ? style : true;
                 }
 
                 function setBarElementOption(element, option, value) {
@@ -146,5 +147,16 @@ TestCase {
 
         compare(bold.length, 0);
         compare(filled.length, 0);
+    }
+
+    function test_theStyleIsChosenAmongNumbersAndGnome() {
+        const built = make();
+        const choice = all(built.item, child => child.options !== undefined
+            && child.chosen !== undefined)[0];
+
+        compare(choice.options.map(option => option.label), ["Numbers", "GNOME"]);
+        compare(choice.value, "numbers");
+        choice.chosen("gnome");
+        compare(built.appearance.saved, [["workspaces", "style", "gnome"]]);
     }
 }

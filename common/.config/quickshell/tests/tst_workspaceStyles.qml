@@ -5,7 +5,7 @@ import "../config/BarProfileModel.js" as BarProfileModel
 
 // The bar's workspaces element in its two styles, both moving as GNOME's
 // indicator does. Numbers: a button per workspace, with an accent highlight
-// that slides to the focused one. Dots: a dot per workspace, the focused one
+// that slides to the focused one. GNOME: a dot per workspace, the focused one
 // four dots long, with no numbers or app counts; a click on a dot still
 // switches to its workspace.
 TestCase {
@@ -28,7 +28,7 @@ TestCase {
         property bool pillsTransparent: false
         property string barStyle: "opaque"
         property bool elementBorder: false
-        property var barElements: elements("dots")
+        property var barElements: elements("gnome")
         property var motion: ({ short: 0, medium: 0, long: 0, brief: 0, easing: 0 })
     }
 
@@ -89,7 +89,7 @@ TestCase {
 
     function init() {
         profile.barPosition = "top";
-        profile.barElements = elements("dots");
+        profile.barElements = elements("gnome");
         fakeService.switchedTo = [];
         fakeService.focused = 2;
     }
@@ -121,10 +121,10 @@ TestCase {
 
     function test_theStyleIsNumbersUnlessDotsAreChosen() {
         compare(BarProfileModel.elementOptions(elements(undefined), "workspaces").style, "numbers");
-        compare(BarProfileModel.elementOptions(elements("dots"), "workspaces").style, "dots");
+        compare(BarProfileModel.elementOptions(elements("gnome"), "workspaces").style, "gnome");
         compare(BarProfileModel.elementOptions(elements("stars"), "workspaces").style, "numbers");
         compare(BarProfileModel.elementOptionField("workspaces", "style").choices,
-            [{ label: "Numbers", value: "numbers" }, { label: "Dots", value: "dots" }]);
+            [{ label: "Numbers", value: "numbers" }, { label: "GNOME", value: "gnome" }]);
     }
 
     function test_theShownWorkspacesDotIsFourDotsLong() {
@@ -191,7 +191,7 @@ TestCase {
         compare(highlight.x - element.children[0].x, 24);
     }
 
-    function test_theDotsStyleHasNoHighlight() {
+    function test_theGnomeStyleHasNoHighlight() {
         verify(!highlightOf(shown()).visible);
     }
 }

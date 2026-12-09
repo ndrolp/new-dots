@@ -1,8 +1,10 @@
 import QtQuick
 import "." as Panels
+import "../../config/BarProfileModel.js" as BarProfileModel
 
-// The Workspace Labels section: whether the workspaces bar element shows
-// glyphs, and the glyph for each of workspaces 1-20.
+// The Workspace Labels section: the workspaces bar element's style (numbers,
+// or GNOME's dots), whether it shows glyphs, and the glyph for each of
+// workspaces 1-20.
 Column {
     id: root
 
@@ -15,6 +17,27 @@ Column {
 
     width: parent ? parent.width : 0
     spacing: 12
+
+    // The same choice as the Style option under the Bar section's
+    // workspaces element.
+    Panels.SettingsCard {
+        appearance: root.appearance
+        title: "Workspace style"
+
+        Panels.SettingsChoice {
+            width: parent.width
+            appearance: root.appearance
+            options: BarProfileModel.elementOptionField("workspaces", "style").choices
+            value: root.appearance.barElementOption("workspaces", "style")
+            onChosen: value => root.appearance.setBarElementOption("workspaces", "style", value)
+        }
+
+        Panels.SettingsHint {
+            width: parent.width
+            appearance: root.appearance
+            text: "GNOME shows a dot per workspace and a long one for the focused workspace, with no labels."
+        }
+    }
 
     Panels.SettingsCard {
         appearance: root.appearance

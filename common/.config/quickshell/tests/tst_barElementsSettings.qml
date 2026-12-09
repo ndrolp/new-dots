@@ -658,11 +658,14 @@ TestCase {
         verify(a.x < b.x);
     }
 
+    // A name spelled in capitals, such as GNOME, keeps its spelling.
     function test_nothingIsBoldOrWrittenInCapitals() {
+        const names = ["GNOME"];
         const built = make();
         mouseClick(textOf(elementRow(built.item, "Workspaces"), "Workspaces"));
         const loud = all(built.item, child => child.font !== undefined
             && (child.font.bold || (child.text !== undefined && child.text.length > 1
+                && names.indexOf(child.text) === -1
                 && child.text === child.text.toUpperCase() && /[A-Z]/.test(child.text))));
 
         compare(loud.map(child => child.text), []);

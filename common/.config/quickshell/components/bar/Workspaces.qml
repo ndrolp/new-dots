@@ -31,7 +31,7 @@ Rectangle {
 
     readonly property bool sideBar: BarPosition.sideBar(appearance.barPosition)
     // GNOME's look: a dot per workspace, the shown one stretched long.
-    readonly property bool dots: options.style === "dots"
+    readonly property bool dots: options.style === "gnome"
     readonly property real dotSize: Math.max(4, Math.round(appearance.textSize * 0.5))
     readonly property real activeDotLength: dotSize * 4
     readonly property real buttonLength: appearance.workspaceButtonSize
@@ -147,7 +147,7 @@ Rectangle {
                     }
                 }
 
-                // The dot, in the dots style: the shown workspace's in the
+                // The dot, in the GNOME style: the shown workspace's in the
                 // text color, one asking for attention red, one with windows
                 // dimmer and an empty one dimmest; hovered, a little brighter.
                 Rectangle {
