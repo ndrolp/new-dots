@@ -34,8 +34,8 @@ DesktopCard {
     width: 220
     height: 20 + rows.length * rowHeight
 
-    // Offsets change with daylight saving time, on the hour: they are asked
-    // again then, and whenever the list changes.
+    // Offsets change with daylight saving time: they are asked again every
+    // quarter hour (WorldClock.offsetsDue), and whenever the list changes.
     function askOffsets() {
         if (!widgetOn || askedZones.length === 0)
             return;
@@ -47,7 +47,7 @@ DesktopCard {
 
     onAskedZonesChanged: askOffsets()
     onWidgetOnChanged: askOffsets()
-    onNowChanged: if (new Date(now).getMinutes() === 0) askOffsets()
+    onNowChanged: if (WorldClock.offsetsDue(now)) askOffsets()
 
     SystemTimeZones {
         id: timeZones

@@ -13,6 +13,13 @@ function minuteOf(time) {
     return Math.floor(time / minuteMs) * minuteMs;
 }
 
+// Whether the zones' offsets are asked again at the minute `now`: every
+// quarter hour of UTC, when daylight saving time changes them in any zone
+// (half-hour and :45 offsets included).
+function offsetsDue(now) {
+    return Math.floor(now / minuteMs) % 15 === 0;
+}
+
 // The day number of the wall clock at `offset` minutes from UTC at `now`.
 function dayNumber(now, offset) {
     return Math.floor((now + offset * minuteMs) / dayMs);

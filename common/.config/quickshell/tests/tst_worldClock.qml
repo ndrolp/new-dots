@@ -108,6 +108,23 @@ TestCase {
         compare(WorldClock.minuteOf(Date.UTC(2026, 11, 9, 23, 30)), Date.UTC(2026, 11, 9, 23, 30));
     }
 
+    // Offsets change with daylight saving time, at a quarter hour of UTC in
+    // every zone (half-hour and :45 zones too): they are asked again then.
+    function test_offsetsAreAskedAgainEveryQuarterHour_data() {
+        return [
+            { tag: "on the hour", now: Date.UTC(2026, 2, 29, 1, 0), due: true },
+            { tag: "a quarter past", now: Date.UTC(2026, 2, 29, 1, 15), due: true },
+            { tag: "half past", now: Date.UTC(2026, 3, 5, 15, 30), due: true },
+            { tag: "a quarter to", now: Date.UTC(2026, 3, 5, 15, 45), due: true },
+            { tag: "another minute", now: Date.UTC(2026, 2, 29, 1, 1), due: false },
+            { tag: "just before", now: Date.UTC(2026, 2, 29, 1, 14), due: false }
+        ];
+    }
+
+    function test_offsetsAreAskedAgainEveryQuarterHour(data) {
+        compare(WorldClock.offsetsDue(data.now), data.due);
+    }
+
     // Before the zone names are read nothing is flagged.
     function test_withoutTheSystemsZonesYetNoZoneIsFlagged() {
         compare(WorldClock.zoneStatus("Nowhere/Atall", null), "known");
