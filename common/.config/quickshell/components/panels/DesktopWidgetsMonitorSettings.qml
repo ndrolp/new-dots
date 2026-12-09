@@ -403,7 +403,7 @@ Column {
                             }
 
                             Panels.SettingsHint {
-                                visible: zoneRow.zoneStatus === "unknown"
+                                visible: zoneRow.zoneStatus === WorldClock.zoneUnknown
                                 appearance: root.appearance
                                 text: "Unknown zone"
                                 color: theme.red

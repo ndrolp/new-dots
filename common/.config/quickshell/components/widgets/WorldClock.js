@@ -47,16 +47,21 @@ function zoneNames(tzdata) {
     return names;
 }
 
-// Whether `zone` is one of `known` (zoneNames): "known", "unknown", or
-// "empty" while nothing is written. Until the system's zones are read
+// What zoneStatus answers; callers compare against these.
+const zoneKnown = "known";
+const zoneUnknown = "unknown";
+const zoneEmpty = "empty";
+
+// Whether `zone` is one of `known` (zoneNames): zoneKnown, zoneUnknown, or
+// zoneEmpty while nothing is written. Until the system's zones are read
 // (`known` null) no zone is flagged.
 function zoneStatus(zone, known) {
     const name = String(zone || "").trim();
     if (name === "")
-        return "empty";
+        return zoneEmpty;
     if (!known)
-        return "known";
-    return known.indexOf(name) !== -1 ? "known" : "unknown";
+        return zoneKnown;
+    return known.indexOf(name) !== -1 ? zoneKnown : zoneUnknown;
 }
 
 // The zones' offsets, by name, from the system's "<zone> <±hhmm>" lines (one
@@ -84,7 +89,7 @@ function zoneLabel(zone) {
 // time is the bar clock's (12-hour with `twelveHour`); the day is "+1" or
 // "−1" when the zone is on another day than here (`localOffset`), else "".
 function rows(zones, known, offsets, now, localOffset, twelveHour) {
-    return (zones || []).filter(entry => zoneStatus(entry.zone, known) === "known"
+    return (zones || []).filter(entry => zoneStatus(entry.zone, known) === zoneKnown
         && offsets[entry.zone.trim()] !== undefined).map(entry => {
         const zone = entry.zone.trim();
         const offset = offsets[zone];

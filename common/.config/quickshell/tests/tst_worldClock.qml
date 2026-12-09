@@ -60,6 +60,12 @@ TestCase {
         compare(WorldClock.zoneStatus(data.zone, WorldClock.zoneNames(tzdata)), data.status);
     }
 
+    // Callers compare a zone's status against the module's names for them.
+    function test_theStatusesAreNamed() {
+        compare([WorldClock.zoneKnown, WorldClock.zoneUnknown, WorldClock.zoneEmpty],
+            ["known", "unknown", "empty"]);
+    }
+
     // The zones' offsets as the system tells them, one "<zone> <±hhmm>" line
     // each (`date +%z`).
     function test_theSystemsOffsetsAreMinutesEastOfUtc() {

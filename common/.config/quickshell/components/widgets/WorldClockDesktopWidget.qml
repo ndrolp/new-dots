@@ -19,7 +19,7 @@ DesktopCard {
     readonly property var knownZones: timeZones.names || []
     // The known zones of the list, whose offsets the system is asked for.
     readonly property var askedZones: zones.map(entry => String(entry.zone || "").trim())
-        .filter(zone => WorldClock.zoneStatus(zone, worldClockCard.knownZones) === "known")
+        .filter(zone => WorldClock.zoneStatus(zone, worldClockCard.knownZones) === WorldClock.zoneKnown)
         .filter((zone, index, all) => all.indexOf(zone) === index)
     // Minutes east of UTC, by zone (WorldClock.parseOffsets).
     property var offsets: ({})
