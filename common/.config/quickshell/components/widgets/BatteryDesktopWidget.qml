@@ -1,3 +1,4 @@
+import Quickshell.Io
 import Quickshell.Services.UPower
 import QtQuick
 import "BatteryDesktop.js" as BatteryDesktop
@@ -8,8 +9,12 @@ DesktopCard {
     id: batteryCard
 
     readonly property var battery: UPower.displayDevice
+    // Whether power-profiles-daemon answers: PowerProfiles has a profile
+    // even without it, so it is asked once while the widget is on.
+    property bool profilesAvailable: false
     readonly property var look: BatteryDesktop.shown(battery)
-        ? BatteryDesktop.look(battery, UPowerDeviceState, PowerProfiles.profile, PowerProfile)
+        ? BatteryDesktop.look(battery, UPowerDeviceState,
+            profilesAvailable ? PowerProfiles.profile : null, PowerProfile)
         : null
     readonly property bool charging: !!battery && battery.state === UPowerDeviceState.Charging
 
@@ -17,6 +22,17 @@ DesktopCard {
     active: desktop.battery.enabled && look !== null
     width: 178
     height: 96
+
+    Process {
+        running: batteryCard.desktop.battery.enabled && !batteryCard.profilesAvailable
+        command: ["powerprofilesctl", "get"]
+        stdout: SplitParser {
+            onRead: data => {
+                if (data.trim() !== "")
+                    batteryCard.profilesAvailable = true;
+            }
+        }
+    }
 
     Column {
         anchors.fill: parent
@@ -53,7 +69,7 @@ DesktopCard {
 
         ShellText {
             width: parent.width
-            text: batteryCard.look ? "󰓅  " + batteryCard.look.profile : ""
+            text: batteryCard.look && batteryCard.look.profile !== "" ? "󰓅  " + batteryCard.look.profile : ""
             color: batteryCard.theme.text
             elide: Text.ElideRight
             font.pixelSize: batteryCard.appearance.textSize - 2

@@ -22,19 +22,26 @@ function timeText(battery, states) {
     return battery.timeToEmpty > 0 ? CapsuleGlance.hoursAndMinutes(battery.timeToEmpty) + " left" : "Calculating";
 }
 
-// The power profile's name, from UPower's PowerProfile (`profiles`).
+// The power profile's name, from UPower's PowerProfile (`profiles`); nothing
+// without power-profiles-daemon (`profile` null) or for a profile it doesn't
+// name.
 function profileLabel(profile, profiles) {
+    if (profile === null || profile === undefined)
+        return "";
     if (profile === profiles.PowerSaver)
         return "Power saver";
+    if (profile === profiles.Balanced)
+        return "Balanced";
     if (profile === profiles.Performance)
         return "Performance";
-    return "Balanced";
+    return "";
 }
 
 // What the widget says, from the battery and its UPowerDeviceState
 // (`states`), and the power profile and its PowerProfile (`profiles`): its
 // icon, the charge ("84%"), its state ("Charging"), the time to full or to
-// empty and the power profile ("Balanced").
+// empty and the power profile ("Balanced"; "" with `profile` null, without
+// power-profiles-daemon).
 function look(battery, states, profile, profiles) {
     return {
         icon: StatusText.batteryIcon(battery, states),

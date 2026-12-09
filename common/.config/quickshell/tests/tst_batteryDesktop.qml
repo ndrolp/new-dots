@@ -77,4 +77,8 @@ TestCase {
     function test_itShowsThePowerProfile(data) {
         compare(BatteryDesktop.look(battery({}), states, data.profile, profiles).profile, data.label);
     }
+
+    function test_itShowsNoPowerProfileWithoutPowerProfilesDaemon() {
+        compare(BatteryDesktop.look(battery({}), states, null, profiles).profile, "");
+    }
 }
