@@ -14,6 +14,8 @@ it down with `active`), adds itself to the monitor's `DesktopStack`, and
 takes its place from its own height and the stack order
 (`DesktopWidgetsModel.stackPlace`), whichever window it is in.
 `FollowedPlayer.qml` is the player the Media and Cava widgets follow.
+`DisksDesktopWidget.qml` is the Disks widget; `Disks.js` finds its disks in
+df's output.
 
 To add a desktop widget:
 

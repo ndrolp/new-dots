@@ -34,7 +34,10 @@ desktop widgets that share a position stack in the monitor's order, a hidden
 one taking no place (`DesktopWidgetsModel.stackPlace`, `tst_desktopWidgetsStack.qml`),
 and the migration step a new desktop widget comes with, which gives each
 monitor with saved desktop widgets the new one's settings
-(`SchemaMigrations.seedDesktopWidget`, `tst_desktopWidgetSeed.qml`). They also cover
+(`SchemaMigrations.seedDesktopWidget`, `tst_desktopWidgetSeed.qml`), and the
+Disks desktop widget's disks: one per real device at its topmost mount, no
+pseudo filesystems or boot partitions, and their used / total
+(`components/widgets/Disks.js`, `tst_disks.qml`). They also cover
 the popups: what a Bar position means for what is laid out from the bar
 (`components/BarPosition.js`), where a popup opens on each Bar position, the
 stretch of the bar that opens it, how wide its contents are, and that a popup
