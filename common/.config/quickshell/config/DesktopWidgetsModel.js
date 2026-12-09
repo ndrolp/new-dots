@@ -217,7 +217,7 @@ function placementOf(position) {
 
 // Where something of `size` sits in `area`, keeping `gaps` from the area's
 // sides. `stack` is its place among what shares the position: its offset
-// from the edge and the height of them all (see DesktopWidgets.qml).
+// from the edge and the height of them all (stackPlace).
 function placedInArea(position, size, area, gaps, stack) {
     const placement = placementOf(position);
     const x = placement.horizontal === "left" ? gaps.side
