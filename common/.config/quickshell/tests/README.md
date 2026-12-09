@@ -34,7 +34,11 @@ desktop widgets that share a position stack in the monitor's order, a hidden
 one taking no place (`DesktopWidgetsModel.stackPlace`, `tst_desktopWidgetsStack.qml`),
 and the migration step a new desktop widget comes with, which gives each
 monitor with saved desktop widgets the new one's settings
-(`SchemaMigrations.seedDesktopWidget`, `tst_desktopWidgetSeed.qml`). They also cover
+(`SchemaMigrations.seedDesktopWidget`, `tst_desktopWidgetSeed.qml`), the Battery
+one's included (`tst_desktopWidgetsMigration.qml`), and what the Battery desktop
+widget shows: whether there is a battery, the charge and its state, the time to
+full or to empty and the power profile (`components/widgets/BatteryDesktop.js`,
+`tst_batteryDesktop.qml`). They also cover
 the popups: what a Bar position means for what is laid out from the bar
 (`components/BarPosition.js`), where a popup opens on each Bar position, the
 stretch of the bar that opens it, how wide its contents are, and that a popup
