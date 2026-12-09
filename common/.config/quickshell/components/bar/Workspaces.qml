@@ -34,6 +34,9 @@ Rectangle {
     readonly property bool dots: options.style === "gnome"
     readonly property real dotSize: Math.max(4, Math.round(appearance.textSize * 0.5))
     readonly property real activeDotLength: dotSize * 4
+    // The numbers style moves on the capsule's expanding spring: it
+    // overshoots a little and settles (none with reduce motion).
+    readonly property var spring: dots ? null : appearance.motion.capsule.expand
     readonly property real buttonLength: appearance.workspaceButtonSize
     readonly property real activeButtonLength: buttonLength + appearance.activeWorkspaceHorizontalPadding * 2
     // Where the focused workspace's button is headed along the line of
@@ -136,10 +139,10 @@ Rectangle {
                 border.color: urgent ? theme.red : "transparent"
                 border.width: urgent ? 1 : 0
 
-                AlongBarBehavior on width { appearance: root.appearance }
-                AlongBarBehavior on height { appearance: root.appearance }
-                AlongBarBehavior on x { appearance: root.appearance }
-                AlongBarBehavior on y { appearance: root.appearance }
+                AlongBarBehavior on width { appearance: root.appearance; spring: root.spring }
+                AlongBarBehavior on height { appearance: root.appearance; spring: root.spring }
+                AlongBarBehavior on x { appearance: root.appearance; spring: root.spring }
+                AlongBarBehavior on y { appearance: root.appearance; spring: root.spring }
 
                 Behavior on color {
                     ColorAnimation {
@@ -287,10 +290,10 @@ Rectangle {
                 span = root.activeSpan;
         }
 
-        AlongBarBehavior on x { appearance: root.appearance }
-        AlongBarBehavior on y { appearance: root.appearance }
-        AlongBarBehavior on width { appearance: root.appearance }
-        AlongBarBehavior on height { appearance: root.appearance }
+        AlongBarBehavior on x { appearance: root.appearance; spring: root.spring }
+        AlongBarBehavior on y { appearance: root.appearance; spring: root.spring }
+        AlongBarBehavior on width { appearance: root.appearance; spring: root.spring }
+        AlongBarBehavior on height { appearance: root.appearance; spring: root.spring }
 
         Behavior on opacity {
             NumberAnimation {

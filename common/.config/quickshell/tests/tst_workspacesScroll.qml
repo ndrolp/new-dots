@@ -30,7 +30,8 @@ TestCase {
             left: [{ id: "workspaces", enabled: true, options: { hideEmpty: false } }],
             center: [], right: []
         })
-        property var motion: ({ short: 0, medium: 0, long: 0, brief: 0, easing: 0 })
+        property var motion: ({ short: 0, medium: 0, long: 0, brief: 0, easing: 0,
+            capsule: { expand: { duration: 0, easing: 0, overshoot: 0 } } })
     }
 
     // Hyprland's workspaces as the workspace service shows them: 1 to 4 on

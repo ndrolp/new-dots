@@ -29,7 +29,8 @@ TestCase {
         property string barStyle: "opaque"
         property bool elementBorder: false
         property var barElements: elements("gnome")
-        property var motion: ({ short: 0, medium: 0, long: 0, brief: 0, easing: 0 })
+        property var motion: ({ short: 0, medium: 0, long: 0, brief: 0, easing: 0,
+            capsule: { expand: { duration: 0, easing: 0, overshoot: 0 } } })
     }
 
     // Workspaces 1 to 3, 2 shown and 1 with windows.
