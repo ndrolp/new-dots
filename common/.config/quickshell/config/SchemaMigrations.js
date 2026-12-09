@@ -740,6 +740,24 @@ function dropWorkspacePadding(appearance, monitors) {
     return { appearance: migrated, monitors: monitors };
 }
 
+// The step for a new desktop widget: every monitor with saved desktop
+// widgets gets `widget` with `defaults`, its settings when it came (not the
+// model's current defaults, which can change later), under what it already
+// saved of it. Monitors with none saved get the defaults when they load.
+function seedDesktopWidget(widget, defaults) {
+    return (appearance, monitors) => {
+        const migrated = cloneValue(monitors);
+        const displaySettings = (migrated && migrated.displaySettings) || {};
+        for (const monitorName in displaySettings) {
+            const widgets = displaySettings[monitorName].desktopWidgets;
+            if (widgets && typeof widgets === "object")
+                widgets[widget] = Object.assign(cloneValue(defaults), widgets[widget]);
+        }
+
+        return { appearance: appearance, monitors: migrated };
+    };
+}
+
 const migrationSteps = [
     migrateDesktopWidgetsPerMonitor, migrateBarElementOrder, assignActiveProfileToMonitors,
     migrateBarGroups, dropDensityPreset, foldLiveSettingsIntoProfiles, explicitMonitorEntries,
@@ -747,7 +765,15 @@ const migrationSteps = [
     seedWorkspaceRadius, splitBarBorder, seedWorkspaceVerticalPadding,
     seedIconSize, seedGroupPadding, singleBarStyle, capsulePlacesFromShownElements,
     textVisibleFromLegacyOptions, pomodoroBesideTheClock, seedCapsuleNotifications,
-    pomodoroLiveRight, privacyAfterRecording, dropWorkspacePadding
+    pomodoroLiveRight, privacyAfterRecording, dropWorkspacePadding,
+    // Step 24: the Notifications desktop widget.
+    seedDesktopWidget("notifications", { enabled: false, position: "bottom-right" }),
+    // Step 25: the Disks desktop widget.
+    seedDesktopWidget("disks", { enabled: false, position: "top-right" }),
+    // Step 26: the Battery desktop widget.
+    seedDesktopWidget("battery", { enabled: false, position: "top-right" }),
+    // Step 27: the World clock desktop widget.
+    seedDesktopWidget("worldClock", { enabled: false, position: "top-left", zones: [] })
 ];
 const schemaVersion = migrationSteps.length;
 

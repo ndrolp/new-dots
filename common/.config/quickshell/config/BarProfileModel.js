@@ -723,6 +723,13 @@ function profileForMonitor(displaySettings, monitorName) {
     return monitorDisplaySettings(displaySettings, monitorName).barProfile;
 }
 
+// Whether `monitorName`'s bar clock uses 12-hour time: the clock option of
+// the profile it draws.
+function monitorClockTwelveHour(state, displaySettings, monitorName) {
+    return elementOption(profileValue(state, profileForMonitor(displaySettings, monitorName),
+        "barElements"), "clock", "twelveHour") === true;
+}
+
 
 function findElement(barElements, id) {
     for (const zoneName of zoneNames) {

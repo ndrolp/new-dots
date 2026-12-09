@@ -29,7 +29,36 @@ isn't tested here), and where the toasts and desktop widgets sit in the area
 the bar leaves free: their anchors and plain gaps from that area
 (`components/panels/NotificationPlacement.js`, `config/DesktopWidgetsModel.js`;
 that the compositor keeps their windows and the OSD inside it depends on
-`ExclusionMode.Normal` on those windows and isn't tested here). They also cover
+`ExclusionMode.Normal` on those windows and isn't tested here), how the
+desktop widgets that share a position stack in the monitor's order, a hidden
+one taking no place (`DesktopWidgetsModel.stackPlace`, `tst_desktopWidgetsStack.qml`),
+and the migration step a new desktop widget comes with, which gives each
+monitor with saved desktop widgets the new one's settings
+(`SchemaMigrations.seedDesktopWidget`, `tst_desktopWidgetSeed.qml`), the Battery
+one's included (`tst_desktopWidgetsMigration.qml`), that the desktop
+widgets' window takes clicks only over the interactive cards that show
+(`DesktopWidgetsModel.inputRegions`, `tst_desktopWidgetsInput.qml`; the
+window's mask itself is Quickshell's and isn't tested here), the
+interactive Media desktop widget: where along its progress line a press or
+drag seeks to and how the player is moved there, by position or by offset
+(`components/widgets/MediaDesktop.js`, `tst_mediaDesktop.qml`), what the
+Notifications desktop widget shows of the notification history: the unread
+count (99+ past 99) and the last three as app icon and title, never the body, live and
+hidden while the history is empty (`components/widgets/NotificationsDesktop.js`,
+`NotificationsDesktopWidget.qml`, `tst_notificationsDesktop.qml`), the
+Disks desktop widget's disks: one per real device at its topmost mount, no
+pseudo filesystems or boot partitions, and their used / total
+(`components/widgets/Disks.js`, `tst_disks.qml`), and what the
+Battery desktop widget shows: whether there is a battery, the charge and its
+state, the time to full or to empty and the power profile, none without
+power-profiles-daemon (`components/widgets/BatteryDesktop.js`, `tst_batteryDesktop.qml`), and what the
+World clock desktop widget shows: each zone's time in the bar clock's format,
+"+1" / "−1" when it is on another day, and which zones the system's tz
+database knows, unknown ones skipped on the desktop and flagged in settings,
+which zones' offsets are asked and that they are asked again every quarter
+hour (`components/widgets/WorldClock.js`, `tst_worldClock.qml`; reading the
+database and asking `date` for the offsets need Quickshell and aren't tested
+here). They also cover
 the popups: what a Bar position means for what is laid out from the bar
 (`components/BarPosition.js`), where a popup opens on each Bar position, the
 stretch of the bar that opens it, how wide its contents are, and that a popup

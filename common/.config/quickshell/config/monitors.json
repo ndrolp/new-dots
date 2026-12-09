@@ -34,6 +34,10 @@
                     "position": "bottom-right",
                     "size": 119
                 },
+                "battery": {
+                    "enabled": false,
+                    "position": "top-right"
+                },
                 "calendar": {
                     "enabled": false,
                     "position": "top-left"
@@ -50,12 +54,20 @@
                     "shadow": true,
                     "width": 837
                 },
+                "disks": {
+                    "enabled": false,
+                    "position": "top-right"
+                },
                 "edgePadding": 28,
                 "media": {
                     "enabled": false,
                     "position": "bottom-left"
                 },
                 "network": {
+                    "enabled": false,
+                    "position": "bottom-right"
+                },
+                "notifications": {
                     "enabled": false,
                     "position": "bottom-right"
                 },
@@ -75,6 +87,11 @@
                     "enabled": false,
                     "location": "Ourense, ES",
                     "position": "top-center"
+                },
+                "worldClock": {
+                    "enabled": false,
+                    "position": "top-left",
+                    "zones": []
                 }
             }
         },
@@ -89,6 +106,10 @@
                     "opacity": 100,
                     "position": "bottom-right",
                     "size": 96
+                },
+                "battery": {
+                    "enabled": false,
+                    "position": "top-right"
                 },
                 "calendar": {
                     "enabled": false,
@@ -106,6 +127,10 @@
                     "shadow": true,
                     "width": 735
                 },
+                "disks": {
+                    "enabled": false,
+                    "position": "top-right"
+                },
                 "edgePadding": 14,
                 "media": {
                     "enabled": false,
@@ -114,6 +139,10 @@
                 "network": {
                     "enabled": false,
                     "position": "bottom-left"
+                },
+                "notifications": {
+                    "enabled": false,
+                    "position": "bottom-right"
                 },
                 "order": [
                     "calendar",
@@ -130,6 +159,11 @@
                     "enabled": false,
                     "location": "Ourense, ES",
                     "position": "bottom-left"
+                },
+                "worldClock": {
+                    "enabled": false,
+                    "position": "top-left",
+                    "zones": []
                 }
             }
         },
@@ -149,9 +183,17 @@
                     "position": "top-center",
                     "size": 96
                 },
+                "battery": {
+                    "enabled": false,
+                    "position": "top-right"
+                },
                 "calendar": {
                     "enabled": false,
                     "position": "top-left"
+                },
+                "disks": {
+                    "enabled": false,
+                    "position": "top-right"
                 },
                 "media": {
                     "enabled": true,
@@ -160,6 +202,10 @@
                 "network": {
                     "enabled": true,
                     "position": "bottom-left"
+                },
+                "notifications": {
+                    "enabled": false,
+                    "position": "bottom-right"
                 },
                 "order": [
                     "calendar",
@@ -176,6 +222,11 @@
                     "enabled": false,
                     "location": "Ourense, ES",
                     "position": "bottom-left"
+                },
+                "worldClock": {
+                    "enabled": false,
+                    "position": "top-left",
+                    "zones": []
                 }
             }
         },
@@ -190,6 +241,10 @@
                     "opacity": 100,
                     "position": "bottom-right",
                     "size": 96
+                },
+                "battery": {
+                    "enabled": false,
+                    "position": "top-right"
                 },
                 "calendar": {
                     "enabled": false,
@@ -207,6 +262,10 @@
                     "shadow": true,
                     "width": 836
                 },
+                "disks": {
+                    "enabled": false,
+                    "position": "top-right"
+                },
                 "edgePadding": 28,
                 "media": {
                     "enabled": false,
@@ -215,6 +274,10 @@
                 "network": {
                     "enabled": false,
                     "position": "bottom-left"
+                },
+                "notifications": {
+                    "enabled": false,
+                    "position": "bottom-right"
                 },
                 "order": [
                     "calendar",
@@ -231,6 +294,11 @@
                     "enabled": false,
                     "location": "Ourense, ES",
                     "position": "bottom-left"
+                },
+                "worldClock": {
+                    "enabled": false,
+                    "position": "top-left",
+                    "zones": []
                 }
             }
         }

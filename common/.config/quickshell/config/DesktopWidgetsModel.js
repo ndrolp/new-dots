@@ -11,14 +11,85 @@ function cloneValue(value) {
 // Desktop widgets: configured per monitor in monitors.json under
 // displaySettings[monitor].desktopWidgets.
 
-const desktopWidgetNames = ["media", "system", "calendar", "network", "weather", "cava"];
+// Every desktop widget, one entry each, in their default stack order (see
+// components/widgets/README.md to add one):
+// - `name`, its key in monitors.json and in the stack order;
+// - `label`, what the settings call it: its switch, and "<label> position"
+//   for its placement;
+// - `icon`, the glyph before its settings;
+// - `settings`, the labels of its own settings, besides its switch and
+//   position, for the settings search;
+// - `defaults`, its settings on a monitor that has none saved.
+const desktopWidgets = [
+    {
+        name: "media", label: "Media", icon: "󰝚",
+        defaults: { enabled: false, position: "bottom-left" }
+    },
+    {
+        name: "system", label: "System", icon: "󰻠",
+        defaults: { enabled: false, position: "top-right" }
+    },
+    {
+        name: "calendar", label: "Calendar", icon: "󰃭",
+        defaults: { enabled: false, position: "top-left" }
+    },
+    {
+        name: "network", label: "Network", icon: "󰤨",
+        defaults: { enabled: false, position: "bottom-right" }
+    },
+    {
+        name: "weather", label: "Weather", icon: "󰖐",
+        settings: ["Location"],
+        defaults: { enabled: false, position: "top-center", location: "Ourense, ES" }
+    },
+    // Just the bars, no card: `width` and `height` are the area they fill; the
+    // progress line and the media info go below them (cavaExtraHeight).
+    {
+        name: "cava", label: "Cava", icon: "",
+        settings: ["Cava width", "Cava height", "Cava bars", "Cava color", "Cava shadow",
+            "Cava media info", "Cava progress", "Cava progress color"],
+        defaults: {
+            enabled: false, position: "bottom-center", width: 360, height: 80, barCount: 32,
+            color: "white", shadow: true, mediaInfo: false, progress: "off", progressColor: "accent"
+        }
+    },
+    {
+        name: "notifications", label: "Notifications", icon: "󰂚",
+        defaults: { enabled: false, position: "bottom-right" }
+    },
+    {
+        name: "disks", label: "Disks", icon: "󰋊",
+        defaults: { enabled: false, position: "top-right" }
+    },
+    {
+        name: "battery", label: "Battery", icon: "󰁹",
+        defaults: { enabled: false, position: "top-right" }
+    },
+    // `zones` are { zone, label }: an IANA name ("America/Mexico_City") and an
+    // optional label (its city when empty).
+    {
+        name: "worldClock", label: "World clock", icon: "󰥔",
+        settings: ["World clock zones"],
+        defaults: { enabled: false, position: "top-left", zones: [] }
+    }
+];
 
-// What the settings call each desktop widget: its switch, and "<label>
-// position" for its placement.
-const widgetLabels = {
-    media: "Media", system: "System", calendar: "Calendar", network: "Network", weather: "Weather",
-    cava: "Cava"
-};
+const desktopWidgetNames = desktopWidgets.map(widget => widget.name);
+
+// Each desktop widget's `key` of its entry, by name; `missing` (a copy) for
+// an entry without it.
+function byName(key, missing) {
+    const values = {};
+    desktopWidgets.forEach(widget => values[widget.name] = widget[key] !== undefined
+        ? widget[key] : cloneValue(missing));
+    return values;
+}
+
+const widgetLabels = byName("label");
+const widgetIcons = byName("icon");
+
+// The labels of each desktop widget's own settings, by name.
+const widgetSettings = byName("settings", []);
 
 // The colors the Cava desktop widget's bars can take: white, or one of the
 // theme's named colors, which follow the colorscheme.
@@ -34,25 +105,14 @@ const cavaProgressStyles = ["off", "line", "bars"];
 const defaultEdgePadding = 28;
 const edgePaddingRange = { from: 0, to: 200 };
 
-const defaultDesktopWidgets = {
-    order: ["media", "system", "calendar", "network", "weather", "cava"],
+const defaultDesktopWidgets = Object.assign({
+    order: desktopWidgetNames,
     edgePadding: defaultEdgePadding,
     backgroundClock: {
         enabled: true, position: "center", size: 96, opacity: 100,
         dateFormat: "full", calendarEnabled: false
-    },
-    media: { enabled: false, position: "bottom-left" },
-    system: { enabled: false, position: "top-right" },
-    calendar: { enabled: false, position: "top-left" },
-    network: { enabled: false, position: "bottom-right" },
-    weather: { enabled: false, position: "top-center", location: "Ourense, ES" },
-    // Just the bars, no card: `width` and `height` are the area they fill; the
-    // progress line and the media info go below them (cavaExtraHeight).
-    cava: {
-        enabled: false, position: "bottom-center", width: 360, height: 80, barCount: 32,
-        color: "white", shadow: true, mediaInfo: false, progress: "off", progressColor: "accent"
     }
-};
+}, byName("defaults"));
 
 // The Cava widget's media info: the cover is a square as tall as the title,
 // artist and album together, so it grows with the shell's text size.
@@ -140,6 +200,31 @@ function desktopWidgetOrder(widgets) {
     return order;
 }
 
+// How far apart the desktop widgets that share a position stack, in pixels.
+const stackGap = 10;
+
+// Where `widget` goes in the stack at its position: its offset from the edge
+// and the height of the whole stack. `cards` are the monitor's desktop widgets
+// as { widget, position, height, shown }; those at the same position and
+// shown stack in `order`, `stackGap` apart, and a hidden one takes no place.
+function stackPlace(order, cards, widget) {
+    const own = cards.find(card => card.widget === widget);
+    const position = own ? own.position : "";
+    const stacked = cards
+        .filter(card => card.shown && card.position === position && order.indexOf(card.widget) !== -1)
+        .sort((first, second) => order.indexOf(first.widget) - order.indexOf(second.widget));
+    let offset = 0;
+    let height = 0;
+
+    for (let index = 0; index < stacked.length; index++) {
+        if (stacked[index].widget === widget)
+            offset = height > 0 ? height + stackGap : 0;
+        height += stacked[index].height + (height > 0 ? stackGap : 0);
+    }
+
+    return { offset: offset, height: height };
+}
+
 // Where a desktop widget sits, as its row (top, center, bottom) and column
 // (left, center, right). The stored position joins them, "top-left",
 // "center-right"…, and is just "center" when both are.
@@ -150,7 +235,7 @@ function placementOf(position) {
 
 // Where something of `size` sits in `area`, keeping `gaps` from the area's
 // sides. `stack` is its place among what shares the position: its offset
-// from the edge and the height of them all (see DesktopWidgets.qml).
+// from the edge and the height of them all (stackPlace).
 function placedInArea(position, size, area, gaps, stack) {
     const placement = placementOf(position);
     const x = placement.horizontal === "left" ? gaps.side
@@ -176,6 +261,25 @@ function clockPosition(position, size, area, padding) {
     const edge = (padding === undefined ? defaultEdgePadding : padding) + 20;
     return placedInArea(position, size, area, { top: edge, bottom: edge + 8, side: edge },
         { offset: 0, height: size.height });
+}
+
+// Where the desktop widgets' window takes clicks: one rectangle per card
+// that has controls (`interactive`) and shows (`active`), in window
+// coordinates, grown to whole pixels so it covers all of the card. Anywhere
+// else clicks go through to the desktop.
+function inputRegions(cards) {
+    return (cards || [])
+        .filter(card => card.interactive && card.active)
+        .map(card => {
+            const x = Math.floor(card.x);
+            const y = Math.floor(card.y);
+            return {
+                x: x,
+                y: y,
+                width: Math.ceil(card.x + card.width) - x,
+                height: Math.ceil(card.y + card.height) - y
+            };
+        });
 }
 
 // The stored position of a row and column (see placementOf).

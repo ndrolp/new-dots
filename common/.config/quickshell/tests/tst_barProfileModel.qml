@@ -552,6 +552,23 @@ TestCase {
             { barVisible: true, barProfile: "work" });
     }
 
+    // A monitor's bar clock uses 12-hour time when the profile it draws has
+    // the clock's option on (what the World clock desktop widget follows).
+    function test_aMonitorsBarClockFollowsItsProfilesTwelveHourOption() {
+        const twelve = BarProfileModel.setElementOption(BarProfileModel.normalizeBarElements({
+            right: [{ id: "clock", enabled: true, options: {} }]
+        }), "clock", "twelveHour", true);
+        const state = {
+            barProfiles: { laptop: { barElements: twelve }, work: {} },
+            editingBarProfile: "work",
+            pendingProfile: null
+        };
+        const displaySettings = { "DP-1": { barProfile: "laptop" }, "DP-2": { barProfile: "work" } };
+
+        compare(BarProfileModel.monitorClockTwelveHour(state, displaySettings, "DP-1"), true);
+        compare(BarProfileModel.monitorClockTwelveHour(state, displaySettings, "DP-2"), false);
+    }
+
     function test_noOtherEntryStandsInForAMonitor() {
         const displaySettings = { "default": { barProfile: "work", barVisible: false } };
 

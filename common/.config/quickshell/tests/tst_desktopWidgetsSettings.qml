@@ -91,6 +91,7 @@ TestCase {
                 appearance: appearance
                 monitors: monitors
                 monitorName: "DELL U2720Q"
+                knownZones: ["America/Mexico_City", "Asia/Tokyo", "UTC"]
             }
         }
     }
@@ -116,6 +117,33 @@ TestCase {
         compare(widgetsOf(built).media.enabled, true);
         compare(built.monitors.desktopWidgetsFor("Other").media.enabled, false);
         compare(media.checked, true);
+    }
+
+    // Each new desktop widget starts off at its place, with its switch and
+    // its position in the settings.
+    function test_aNewDesktopWidgetIsOffAtItsPlaceWithItsSwitchAndPosition_data() {
+        return [
+            { tag: "notifications", widget: "notifications", label: "Notifications",
+                vertical: "bottom", horizontal: "right" },
+            { tag: "disks", widget: "disks", label: "Disks", vertical: "top", horizontal: "right" },
+            { tag: "battery", widget: "battery", label: "Battery", vertical: "top", horizontal: "right" },
+            { tag: "world clock", widget: "worldClock", label: "World clock", vertical: "top", horizontal: "left" }
+        ];
+    }
+
+    function test_aNewDesktopWidgetIsOffAtItsPlaceWithItsSwitchAndPosition(data) {
+        const built = make();
+        const row = switchRow(built.item, data.label);
+        const placement = placementOf(row);
+
+        compare(row.checked, false);
+        compare(placement.label, data.label + " position");
+        compare(placement.vertical.value, data.vertical);
+        compare(placement.horizontal.value, data.horizontal);
+
+        row.toggled();
+
+        compare(widgetsOf(built)[data.widget].enabled, true);
     }
 
     // A desktop widget's placement sits beside its switch: one segmented
@@ -256,16 +284,17 @@ TestCase {
         const up = buttons(built.item, "󰁝");
         const down = buttons(built.item, "󰁅");
 
-        compare(up.length, 6);
-        compare(down.length, 6);
+        compare(up.length, 10);
+        compare(down.length, 10);
         verify(textShown(built.item, "1. Media"));
         verify(!up[0].enabled, "the first can't move up");
-        verify(!down[5].enabled, "the last can't move down");
+        verify(!down[9].enabled, "the last can't move down");
 
         down[0].activated();
 
         compare(built.monitors.desktopWidgetOrder("DELL U2720Q"),
-            ["system", "media", "calendar", "network", "weather", "cava"]);
+            ["system", "media", "calendar", "network", "weather", "cava", "notifications", "disks",
+                "battery", "worldClock"]);
         verify(textShown(built.item, "1. System"));
         verify(textShown(built.item, "2. Media"));
     }
@@ -335,10 +364,12 @@ TestCase {
         compare(all(media.parent, child => child.label === "Cava width" && child.visible).length, 0);
     }
 
-    // Every widget's grid builds the Cava rows hidden; the Cava grid is last.
-    function field(item, label) {
-        const found = all(item, child => child.label === label && child.small !== undefined);
-        return found[found.length - 1];
+    // Every widget's settings build the other widgets' rows hidden; these are
+    // `widget`'s own (the Cava's by default).
+    function field(item, label, widget) {
+        const settings = all(item, child => child.modelData !== undefined && child.modelData !== null
+            && child.modelData.widget === (widget || "cava"))[0];
+        return all(settings, child => child.label === label && child.small !== undefined)[0];
     }
 
     function test_theCavaWidgetHasMediaInfoAndAProgressStyle() {
@@ -391,5 +422,64 @@ TestCase {
 
         compare(widgetsOf(built).edgePadding, 60);
         compare(padding.value, 60);
+    }
+
+    // The World clock's zones, a list under its switch and position.
+    function zoneRows(built) {
+        return all(field(built.item, "World clock zones", "worldClock"), child => child.zoneStatus !== undefined);
+    }
+
+    function zoneInputs(row) {
+        return all(row, child => child instanceof TextInput);
+    }
+
+    function type(input, text) {
+        input.forceActiveFocus();
+        input.selectAll();
+        for (let index = 0; index < text.length; index++)
+            keyClick(text[index]);
+        keyClick(Qt.Key_Return);
+    }
+
+    function test_onlyTheWorldClockShowsItsZones() {
+        const built = make();
+        const zones = field(built.item, "World clock zones", "worldClock");
+
+        verify(zones);
+        verify(zones.visible);
+        verify(!field(built.item, "World clock zones", "media").visible);
+    }
+
+    function test_zonesAreAddedEditedAndRemovedOnThatMonitorOnly() {
+        const built = make();
+        const add = buttons(field(built.item, "World clock zones", "worldClock"), "󰐕  Add zone")[0];
+
+        compare(zoneRows(built).length, 0);
+        add.activated();
+        add.activated();
+        compare(widgetsOf(built).worldClock.zones, [{ zone: "", label: "" }, { zone: "", label: "" }]);
+        compare(zoneRows(built).length, 2);
+
+        type(zoneInputs(zoneRows(built)[0])[0], "Asia/Tokyo");
+        type(zoneInputs(zoneRows(built)[0])[1], "Office");
+        type(zoneInputs(zoneRows(built)[1])[0], "UTC");
+        compare(widgetsOf(built).worldClock.zones,
+            [{ zone: "Asia/Tokyo", label: "Office" }, { zone: "UTC", label: "" }]);
+
+        buttons(zoneRows(built)[0], "Remove")[0].activated();
+        compare(widgetsOf(built).worldClock.zones, [{ zone: "UTC", label: "" }]);
+        compare(zoneInputs(zoneRows(built)[0])[0].text, "UTC");
+        compare(built.monitors.desktopWidgetsFor("Other").worldClock.zones, []);
+    }
+
+    function test_anUnknownZoneIsFlaggedInPlace() {
+        const built = make();
+        built.monitors.setDesktopWidgetSetting("DELL U2720Q", "worldClock", "zones",
+            [{ zone: "Asia/Tokyo", label: "" }, { zone: "Mars/Olympus", label: "" }, { zone: "", label: "" }]);
+        const rows = zoneRows(built);
+
+        compare(rows.map(row => row.zoneStatus), ["known", "unknown", "empty"]);
+        compare(rows.map(row => all(row, child => child.text === "Unknown zone" && child.visible).length),
+            [0, 1, 0]);
     }
 }
