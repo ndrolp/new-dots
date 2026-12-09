@@ -54,7 +54,9 @@ applied_with() {
             window_rules[#window_rules + 1] = rule
             return rule
         end
-        hl = setmetatable({ config = function(c) merge(config, c) end, window_rule = window_rule },
+        animations = {}
+        hl = setmetatable({ config = function(c) merge(config, c) end, window_rule = window_rule,
+            animation = function(a) animations[a.leaf] = a end },
             { __index = anything })
         require('modules.appearence.windows').apply()
         ${2:-}
@@ -383,6 +385,41 @@ test_the_settings_match_the_shells() {
     " "$HYPR/../quickshell/services/WindowAppearance.js" | sort)"
     OUT="$(diff <(echo "$lua_side") <(echo "$js_side"))"
     [[ -n "$lua_side" && -z "$OUT" ]] || fail "windows.lua (<) and WindowAppearance.js (>) disagree"
+}
+
+# switch_with <saved file contents | none>: sets OUT to the workspace switch Hyprland ends up with: the
+# gap between workspaces, then workspacesIn's and workspacesOut's curve, speed and style.
+switch_with() {
+    applied_with "$1" '
+        local function show(a) return a.bezier .. " " .. string.format("%g", a.speed) .. " " .. a.style end
+        print(config.general.gaps_workspaces, show(animations.workspacesIn), show(animations.workspacesOut))'
+    OUT="$(echo "$OUT" | head -1)"
+}
+
+BOUNCE=$'0\tovershoot 2.4 slide\tovershoot 2.6 slide'
+
+test_without_a_saved_file_workspaces_switch_with_todays_bounce() {
+    switch_with none
+    [[ "$OUT" == "$BOUNCE" ]] || fail "wrong switch"
+}
+
+test_the_gnome_switch_slides_on_gnomes_curve_with_a_gap() {
+    switch_with '{ "workspace_switch": "gnome" }'
+    [[ "$OUT" == $'50\teaseOutCubic 2.5 slide\teaseOutCubic 2.5 slide' ]] || fail "wrong switch"
+}
+
+test_an_unknown_switch_falls_back_to_the_bounce() {
+    switch_with '{ "workspace_switch": "spin" }'
+    [[ "$OUT" == "$BOUNCE" ]] || fail "wrong switch"
+}
+
+test_the_config_defines_the_switch_curves_before_applying_it() {
+    local core windows
+    core="$(grep -n 'require("modules.animations.core")' "$HYPR/hyprland.lua" | cut -d: -f1)"
+    windows="$(grep -n 'require("modules.appearence.windows").apply()' "$HYPR/hyprland.lua" | cut -d: -f1)"
+    OUT="core: $core, windows: $windows"
+    [[ -n "$core" && -n "$windows" && "$core" -lt "$windows" ]] || fail "windows applies before the curves exist"
+    grep -q 'hl.curve("easeOutCubic"' "$HYPR/modules/animations/core.lua" || fail "no easeOutCubic curve"
 }
 
 for t in $(declare -F | awk '{print $3}' | grep "^test_.*${1:-}"); do

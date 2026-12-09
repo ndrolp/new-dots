@@ -49,6 +49,10 @@ const elementOptionDefaults = {
             "", "", "", "", "", "", "", "", "", ""],
         hideEmpty: false,
         appCountVisible: true,
+        // "numbers": a button with its number or glyph per workspace. "gnome":
+        // as GNOME's indicator, a small dot per workspace and a long one for
+        // the shown workspace, with no labels or app counts.
+        style: "numbers",
         radius: 8,
         // The room above and below the buttons, across the bar: to the bar's
         // edges on an opaque bar, to the edge of their own pill on a
@@ -191,6 +195,7 @@ function setCapsulePlace(places, id, place) {
 // option is a switch.
 const elementOptionLimits = {
     "workspaces": {
+        style: { kind: "choice", choices: ["numbers", "gnome"], labels: { gnome: "GNOME" } },
         radius: { kind: "number", from: 0, to: 24 },
         verticalPadding: { kind: "number", from: 0, to: 16 }
     },
@@ -203,7 +208,8 @@ const elementOptionLimits = {
 
 // How the Bar section edits option `option` of element `id`: { kind:
 // "switch" }, { kind: "number", from, to } or { kind: "choice", choices:
-// [{ label, value }] }, each value labelled with a capital first letter.
+// [{ label, value }] }, each value labelled as the limit's `labels` say, or
+// else with a capital first letter.
 function elementOptionField(id, option) {
     const limit = (elementOptionLimits[id] || {})[option];
 
@@ -211,7 +217,8 @@ function elementOptionField(id, option) {
         return { kind: "switch" };
     if (limit.kind === "choice") {
         return { kind: "choice", choices: limit.choices.map(value => ({
-            label: value.charAt(0).toUpperCase() + value.slice(1), value: value })) };
+            label: (limit.labels || {})[value] || value.charAt(0).toUpperCase() + value.slice(1),
+            value: value })) };
     }
     return { kind: "number", from: limit.from, to: limit.to };
 }

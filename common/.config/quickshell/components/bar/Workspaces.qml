@@ -30,6 +30,27 @@ Rectangle {
         || workspaceService.isUrgent(workspaceId))
 
     readonly property bool sideBar: BarPosition.sideBar(appearance.barPosition)
+    // GNOME's look: a dot per workspace, the shown one stretched long.
+    readonly property bool dots: options.style === "gnome"
+    readonly property real dotSize: Math.max(4, Math.round(appearance.textSize * 0.5))
+    readonly property real activeDotLength: dotSize * 4
+    readonly property real buttonLength: appearance.workspaceButtonSize
+    readonly property real activeButtonLength: buttonLength + appearance.activeWorkspaceHorizontalPadding * 2
+    // Where the focused workspace's button is headed along the line of
+    // buttons, { start, length }, or null when none of them is focused. The
+    // numbers style's highlight slides there, as GNOME's indicator does,
+    // rather than one button fading out as the next fades in.
+    readonly property var activeSpan: {
+        let start = 0;
+        for (const workspaceId of shownWorkspaceIds) {
+            const active = workspaceService.isActive(workspaceId);
+            const length = active ? activeButtonLength : buttonLength;
+            if (active)
+                return { start: start, length: length };
+            start += length + workspaceStack.spacing;
+        }
+        return null;
+    }
     // How thick the buttons are across the bar: on an opaque bar they fill it
     // but for the vertical padding on either side.
     readonly property real buttonThickness: !BarProfileModel.opaque(appearance)
@@ -72,7 +93,7 @@ Rectangle {
 
         anchors.centerIn: parent
         appearance: root.appearance
-        spacing: root.appearance.spacing
+        spacing: root.dots ? Math.max(root.dotSize, root.appearance.spacing) : root.appearance.spacing
 
         move: Transition {
             NumberAnimation {
@@ -99,14 +120,15 @@ Rectangle {
                     && root.options.glyphs.length >= workspaceId
                     ? String(root.options.glyphs[workspaceId - 1]).trim() : ""
 
-                readonly property var size: BarLayout.size(appearance, active
-                    ? appearance.workspaceButtonSize + (appearance.activeWorkspaceHorizontalPadding * 2)
-                    : appearance.workspaceButtonSize, root.buttonThickness)
+                readonly property var size: BarLayout.size(appearance, root.dots
+                    ? (active ? root.activeDotLength : root.dotSize)
+                    : active ? root.activeButtonLength : root.buttonLength, root.buttonThickness)
 
                 width: size.width
                 height: size.height
                 radius: root.options.radius
-                color: active ? theme.accent : urgent
+                // The focused one's accent is the highlight sliding behind it.
+                color: root.dots || active ? "transparent" : urgent
                     ? Qt.rgba(theme.red.r, theme.red.g, theme.red.b, 0.22)
                     : occupied && BarProfileModel.elementPillsDrawn(appearance)
                         && !root.grouped
@@ -125,7 +147,32 @@ Rectangle {
                     }
                 }
 
+                // The dot, in the GNOME style: the shown workspace's in the
+                // text color, one asking for attention red, one with windows
+                // dimmer and an empty one dimmest; hovered, a little brighter.
+                Rectangle {
+                    readonly property var size: BarLayout.size(appearance, workspaceButton.width
+                        + workspaceButton.height - root.buttonThickness, root.dotSize)
+                    readonly property real alpha: workspaceButton.active ? 1
+                        : (workspaceButton.occupied ? 0.5 : 0.25) + (hover.hovered ? 0.25 : 0)
+
+                    anchors.centerIn: parent
+                    visible: root.dots
+                    width: size.width
+                    height: size.height
+                    radius: root.dotSize / 2
+                    color: workspaceButton.urgent ? theme.red
+                        : Qt.rgba(theme.text.r, theme.text.g, theme.text.b, alpha)
+
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: root.appearance.motion.short
+                        }
+                    }
+                }
+
                 ShellText {
+                    visible: !root.dots
                     anchors.centerIn: parent
                     text: workspaceButton.workspaceGlyph !== ""
                         ? workspaceButton.workspaceGlyph : workspaceButton.workspaceId
@@ -154,7 +201,7 @@ Rectangle {
                     color: workspaceButton.urgent ? theme.red : theme.backgroundSecondary
                     border.color: workspaceButton.urgent ? theme.red : theme.border
                     border.width: 1
-                    visible: root.options.appCountVisible
+                    visible: root.options.appCountVisible && !root.dots
                         && workspaceButton.occupied && !workspaceButton.active
                     z: 2
 
@@ -172,6 +219,7 @@ Rectangle {
                 }
 
                 Rectangle {
+                    visible: !root.dots
                     anchors.fill: parent
                     radius: root.options.radius
                     color: theme.surfaceHover
@@ -196,9 +244,57 @@ Rectangle {
 
                 MouseArea {
                     anchors.fill: parent
+                    // The dots are small: each takes clicks a little past its edges.
+                    anchors.margins: root.dots ? -workspaceStack.spacing / 2 : 0
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.workspaceService.switchTo(workspaceButton.workspaceId)
                 }
+            }
+        }
+    }
+
+    // The numbers style's highlight behind the focused workspace's button. It
+    // stays where it was while no workspace here is focused, and fades.
+    Rectangle {
+        id: highlight
+
+        property var span: ({ start: 0, length: root.activeButtonLength })
+        readonly property var size: BarLayout.size(root.appearance, span.length, root.buttonThickness)
+
+        // Declared after the buttons, so they stay the element's first child,
+        // but drawn beneath them.
+        z: -1
+        visible: !root.dots
+        x: workspaceStack.x + (root.sideBar ? (workspaceStack.width - width) / 2 : span.start)
+        y: workspaceStack.y + (root.sideBar ? span.start : (workspaceStack.height - height) / 2)
+        width: size.width
+        height: size.height
+        radius: root.options.radius
+        color: theme.accent
+        opacity: root.activeSpan ? 1 : 0
+
+        Connections {
+            target: root
+
+            function onActiveSpanChanged() {
+                if (root.activeSpan)
+                    highlight.span = root.activeSpan;
+            }
+        }
+
+        Component.onCompleted: {
+            if (root.activeSpan)
+                span = root.activeSpan;
+        }
+
+        AlongBarBehavior on x { appearance: root.appearance }
+        AlongBarBehavior on y { appearance: root.appearance }
+        AlongBarBehavior on width { appearance: root.appearance }
+        AlongBarBehavior on height { appearance: root.appearance }
+
+        Behavior on opacity {
+            NumberAnimation {
+                duration: root.appearance.motion.short
             }
         }
     }

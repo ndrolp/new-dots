@@ -6,7 +6,7 @@
 // (docs/adr/0002-hyprland-owns-monitor-setups.md), and reads it by the same rules as valuesFrom.
 
 // One entry per setting, by its key in the file: what it takes and its default. Kinds: "integer"
-// and "number" between min and max, "boolean". Keep them in step with SETTINGS in windows.lua.
+// and "number" between min and max, "boolean", and "choice" among `choices`. Keep them in step with SETTINGS in windows.lua.
 const settings = {
     gaps_in: { kind: "integer", min: 0, max: 30, default: 5 },
     gaps_out: { kind: "integer", min: 0, max: 60, default: 10 },
@@ -17,7 +17,9 @@ const settings = {
     inactive_opacity: { kind: "number", min: 0.3, max: 1, default: 0.9 },
     shadows: { kind: "boolean", default: true },
     window_blur: { kind: "boolean", default: true },
-    blur_size: { kind: "integer", min: 1, max: 15, default: 7 }
+    blur_size: { kind: "integer", min: 1, max: 15, default: 7 },
+    // How one workspace slides in for another: "bounce" overshoots a little, "gnome" is GNOME's.
+    workspace_switch: { kind: "choice", choices: ["bounce", "gnome"], default: "bounce" }
 };
 
 // How Hyprland is asked to apply the saved file: only that module, not a full reload.
@@ -32,6 +34,8 @@ function applyFailed(exitCode, output) {
 function valid(setting, value) {
     if (setting.kind === "boolean")
         return typeof value === "boolean";
+    if (setting.kind === "choice")
+        return setting.choices.indexOf(value) !== -1;
     if (typeof value !== "number" || !isFinite(value) || value < setting.min || value > setting.max)
         return false;
     return setting.kind !== "integer" || Number.isInteger(value);
@@ -61,12 +65,16 @@ function valuesFrom(text) {
     return values;
 }
 
-// `values` with `key` set to `value`, kept in its range (and whole, for an integer).
+// `values` with `key` set to `value`, kept in its range (and whole, for an integer); a choice that
+// isn't one of its choices leaves the value as it was.
 function withValue(values, key, value) {
     const setting = settings[key];
     const next = Object.assign({}, values);
     if (setting.kind === "boolean") {
         next[key] = !!value;
+    } else if (setting.kind === "choice") {
+        if (setting.choices.indexOf(value) !== -1)
+            next[key] = value;
     } else {
         const number = setting.kind === "integer" ? Math.round(value) : Number(value);
         next[key] = Math.min(setting.max, Math.max(setting.min, number));

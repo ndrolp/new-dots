@@ -5,6 +5,8 @@ hl.curve("almostLinear", { type = "bezier", points = { { 0.5, 0.5 }, { 0.75, 1 }
 hl.curve("quick", { type = "bezier", points = { { 0.15, 0 }, { 0.1, 1 } } })
 
 hl.curve("easy", { type = "spring", mass = 1, stiffness = 71.2633, dampening = 15.8273644 })
+-- GNOME's easing (Clutter's ease-out-cubic), for its workspace switch.
+hl.curve("easeOutCubic", { type = "bezier", points = { { 0.33, 1 }, { 0.68, 1 } } })
 hl.curve("overshoot", { type = "bezier", points = { { 0.5, 0.95 }, { 0.1, 1.100 } } })
 
 hl.animation({ leaf = "global", enabled = true, speed = 10, bezier = "easeOutQuint" })
@@ -21,6 +23,6 @@ hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear
 hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 2.94, bezier = "overshoot", style = "slidevert" })
-hl.animation({ leaf = "workspacesIn", enabled = true, speed = 2.40, bezier = "overshoot", style = "slide" })
-hl.animation({ leaf = "workspacesOut", enabled = true, speed = 2.60, bezier = "overshoot", style = "slide" })
+-- workspacesIn and workspacesOut, the switch between workspaces, are the Windows section's choice:
+-- modules/appearence/windows.lua
 hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })

@@ -147,4 +147,30 @@ Column {
             text: "Also used behind the bar and popups."
         }
     }
+
+    // How one workspace slides in for another, as Hyprland animates it.
+    Panels.SettingsCard {
+        appearance: root.appearance
+        title: "Workspaces"
+
+        Panels.SettingsField {
+            width: parent.width
+            appearance: root.appearance
+            label: "Workspace switch"
+
+            Panels.SettingsChoice {
+                width: parent.width
+                appearance: root.appearance
+                options: [{ label: "Bounce", value: "bounce" }, { label: "GNOME", value: "gnome" }]
+                value: root.values.workspace_switch
+                onChosen: value => root.set("workspace_switch", value)
+            }
+        }
+
+        Panels.SettingsHint {
+            width: parent.width
+            appearance: root.appearance
+            text: "GNOME slides without overshooting, with a gap between the two workspaces."
+        }
+    }
 }
