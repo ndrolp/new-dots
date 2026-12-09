@@ -40,7 +40,7 @@ DesktopCard {
         if (offsetQuery.running)
             offsetQuery.again = true;
         else
-            offsetQuery.running = true;
+            offsetQuery.ask();
     }
 
     onAskedZonesChanged: askOffsets()
@@ -66,8 +66,14 @@ DesktopCard {
 
         property bool again: false
 
-        command: ["sh", "-c", "for zone; do printf '%s %s\\n' \"$zone\" \"$(TZ=\":$zone\" date +%z)\"; done",
-            "sh"].concat(worldClockCard.askedZones)
+        // The command is set as it starts, not bound: a binding can still
+        // hold the zones from before when the change that asks starts it.
+        function ask() {
+            command = ["sh", "-c", "for zone; do printf '%s %s\\n' \"$zone\" \"$(TZ=\":$zone\" date +%z)\"; done",
+                "sh"].concat(worldClockCard.askedZones);
+            running = true;
+        }
+
         stdout: StdioCollector {
             onStreamFinished: worldClockCard.offsets = WorldClock.parseOffsets(text)
         }
@@ -75,7 +81,7 @@ DesktopCard {
             if (!again)
                 return;
             again = false;
-            running = true;
+            ask();
         }
     }
 
