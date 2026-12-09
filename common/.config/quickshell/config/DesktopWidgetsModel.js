@@ -76,10 +76,12 @@ const desktopWidgets = [
 
 const desktopWidgetNames = desktopWidgets.map(widget => widget.name);
 
-// Each desktop widget's `key` of its entry, by name.
-function byName(key) {
+// Each desktop widget's `key` of its entry, by name; `missing` (a copy) for
+// an entry without it.
+function byName(key, missing) {
     const values = {};
-    desktopWidgets.forEach(widget => values[widget.name] = widget[key]);
+    desktopWidgets.forEach(widget => values[widget.name] = widget[key] !== undefined
+        ? widget[key] : cloneValue(missing));
     return values;
 }
 
@@ -87,10 +89,7 @@ const widgetLabels = byName("label");
 const widgetIcons = byName("icon");
 
 // The labels of each desktop widget's own settings, by name.
-const widgetSettings = desktopWidgets.reduce((settings, widget) => {
-    settings[widget.name] = widget.settings || [];
-    return settings;
-}, {});
+const widgetSettings = byName("settings", []);
 
 // The colors the Cava desktop widget's bars can take: white, or one of the
 // theme's named colors, which follow the colorscheme.

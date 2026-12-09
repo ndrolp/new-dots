@@ -50,7 +50,7 @@ DesktopCard {
     SystemTimeZones {
         id: timeZones
 
-        path: worldClockCard.widgetOn ? "/usr/share/zoneinfo/tzdata.zi" : ""
+        reading: worldClockCard.widgetOn
     }
 
     Timer {

@@ -35,7 +35,7 @@ Column {
 
     // The World clock's zones with `change` made to a copy of them.
     function editZones(change) {
-        const zones = JSON.parse(JSON.stringify(desktop.worldClock.zones || []));
+        const zones = DesktopWidgetsModel.cloneValue(desktop.worldClock.zones || []);
         change(zones);
         setWidget("worldClock", "zones", zones);
     }
