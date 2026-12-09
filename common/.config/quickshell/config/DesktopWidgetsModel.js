@@ -140,6 +140,31 @@ function desktopWidgetOrder(widgets) {
     return order;
 }
 
+// How far apart the desktop widgets that share a position stack, in pixels.
+const stackGap = 10;
+
+// Where `widget` goes in the stack at its position: its offset from the edge
+// and the height of the whole stack. `cards` are the monitor's desktop widgets
+// as { widget, position, height, shown }; those at the same position and
+// shown stack in `order`, `stackGap` apart, and a hidden one takes no place.
+function stackPlace(order, cards, widget) {
+    const own = cards.find(card => card.widget === widget);
+    const position = own ? own.position : "";
+    const stacked = cards
+        .filter(card => card.shown && card.position === position && order.indexOf(card.widget) !== -1)
+        .sort((first, second) => order.indexOf(first.widget) - order.indexOf(second.widget));
+    let offset = 0;
+    let height = 0;
+
+    for (let index = 0; index < stacked.length; index++) {
+        if (stacked[index].widget === widget)
+            offset = height > 0 ? height + stackGap : 0;
+        height += stacked[index].height + (height > 0 ? stackGap : 0);
+    }
+
+    return { offset: offset, height: height };
+}
+
 // Where a desktop widget sits, as its row (top, center, bottom) and column
 // (left, center, right). The stored position joins them, "top-left",
 // "center-right"…, and is just "center" when both are.
