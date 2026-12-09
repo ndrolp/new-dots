@@ -114,6 +114,22 @@ TestCase {
         compare(WorldClock.minuteOf(Date.UTC(2026, 11, 9, 23, 30)), Date.UTC(2026, 11, 9, 23, 30));
     }
 
+    // The system is asked for each known zone's offset once, by its name
+    // without spaces around it; unknown and unwritten zones aren't asked.
+    function test_eachKnownZoneIsAskedOnce() {
+        compare(WorldClock.askedZones([
+            { zone: " Asia/Tokyo ", label: "Office" },
+            { zone: "Atlantis/Capital", label: "" },
+            { zone: "", label: "Unwritten" },
+            { zone: "Asia/Tokyo", label: "Home" },
+            { zone: "America/Mexico_City", label: "" }
+        ], known), ["Asia/Tokyo", "America/Mexico_City"]);
+    }
+
+    function test_noZonesAskNothing() {
+        compare(WorldClock.askedZones(undefined, known), []);
+    }
+
     // Offsets change with daylight saving time, at a quarter hour of UTC in
     // every zone (half-hour and :45 zones too): they are asked again then.
     function test_offsetsAreAskedAgainEveryQuarterHour_data() {

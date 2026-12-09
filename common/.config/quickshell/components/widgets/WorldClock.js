@@ -64,6 +64,14 @@ function zoneStatus(zone, known) {
     return known.indexOf(name) !== -1 ? zoneKnown : zoneUnknown;
 }
 
+// The zones of `zones` ({ zone, label }) whose offsets the system is asked
+// for: each one it knows (`known`, zoneNames) once, by its trimmed name.
+function askedZones(zones, known) {
+    return (zones || []).map(entry => String(entry.zone || "").trim())
+        .filter(zone => zoneStatus(zone, known) === zoneKnown)
+        .filter((zone, index, all) => all.indexOf(zone) === index);
+}
+
 // The zones' offsets, by name, from the system's "<zone> <±hhmm>" lines (one
 // per zone, its `date +%z`).
 function parseOffsets(text) {
