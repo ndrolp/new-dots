@@ -256,16 +256,16 @@ TestCase {
         const up = buttons(built.item, "󰁝");
         const down = buttons(built.item, "󰁅");
 
-        compare(up.length, 7);
-        compare(down.length, 7);
+        compare(up.length, 8);
+        compare(down.length, 8);
         verify(textShown(built.item, "1. Media"));
         verify(!up[0].enabled, "the first can't move up");
-        verify(!down[6].enabled, "the last can't move down");
+        verify(!down[7].enabled, "the last can't move down");
 
         down[0].activated();
 
         compare(built.monitors.desktopWidgetOrder("DELL U2720Q"),
-            ["system", "media", "calendar", "network", "weather", "cava", "notifications"]);
+            ["system", "media", "calendar", "network", "weather", "cava", "notifications", "disks"]);
         verify(textShown(built.item, "1. System"));
         verify(textShown(built.item, "2. Media"));
     }

@@ -40,7 +40,8 @@ TestCase {
             enabled: false, position: "bottom-center", width: 360, height: 80, barCount: 32,
             color: "white", shadow: true, mediaInfo: false, progress: "off", progressColor: "accent"
         },
-        notifications: { enabled: false, position: "bottom-right" }
+        notifications: { enabled: false, position: "bottom-right" },
+        disks: { enabled: false, position: "top-right" }
     })
 
     function test_migrationMarksTheFilesWithTheSchemaVersion() {
@@ -57,6 +58,24 @@ TestCase {
         compare(displaySettings[aoc].desktopWidgets, liveDesktop);
         compare(displaySettings[philips].desktopWidgets, liveDesktop);
         compare(displaySettings[samsung].desktopWidgets, liveDesktop);
+    }
+
+    // Files saved at schema version 24, before the Disks widget came: each
+    // monitor with saved desktop widgets gets it off at top-right, and keeps
+    // what it already had of it.
+    function test_monitorsSavedBeforeTheDisksWidgetGetItOffAtTopRight() {
+        const current = migrateFixtures();
+        const displaySettings = current.monitors.displaySettings;
+        delete displaySettings[aoc].desktopWidgets.disks;
+        delete displaySettings[philips].desktopWidgets.disks;
+        displaySettings[samsung].desktopWidgets.disks = { enabled: true };
+        current.appearance.schemaVersion = 24;
+
+        const migrated = SchemaMigrations.migrate(current.appearance, current.monitors).monitors.displaySettings;
+
+        compare(migrated[aoc].desktopWidgets.disks, { enabled: false, position: "top-right" });
+        compare(migrated[philips].desktopWidgets.disks, { enabled: false, position: "top-right" });
+        compare(migrated[samsung].desktopWidgets.disks, { enabled: true, position: "top-right" });
     }
 
     function test_monitorsKeepTheirOtherDisplaySettings() {
@@ -211,7 +230,7 @@ TestCase {
         const updated = DesktopWidgetsModel.moveDesktopWidget(displaySettings, aoc, "media", -1);
 
         compare(DesktopWidgetsModel.desktopWidgetOrder(updated[aoc].desktopWidgets),
-            ["media", "calendar", "weather", "network", "system", "cava", "notifications"]);
+            ["media", "calendar", "weather", "network", "system", "cava", "notifications", "disks"]);
         compare(updated[samsung].desktopWidgets.order, liveDesktop.order);
         compare(DesktopWidgetsModel.moveDesktopWidget(updated, aoc, "media", -1), updated);
     }

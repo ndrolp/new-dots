@@ -56,6 +56,10 @@ const desktopWidgets = [
     {
         name: "notifications", label: "Notifications", icon: "󰂚",
         defaults: { enabled: false, position: "bottom-right" }
+    },
+    {
+        name: "disks", label: "Disks", icon: "󰋊",
+        defaults: { enabled: false, position: "top-right" }
     }
 ];
 

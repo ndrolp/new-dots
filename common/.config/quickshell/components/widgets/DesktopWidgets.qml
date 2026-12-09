@@ -127,6 +127,12 @@ Variants {
                 stack: monitorStack
                 notificationHistory: root.notificationHistory
             }
+
+            DisksDesktopWidget {
+                appearance: root.appearance
+                desktop: monitorScope.desktop
+                stack: monitorStack
+            }
         }
 
         // The Cava widget has a window of its own, outside the desktop widgets'

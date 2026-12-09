@@ -767,7 +767,9 @@ const migrationSteps = [
     textVisibleFromLegacyOptions, pomodoroBesideTheClock, seedCapsuleNotifications,
     pomodoroLiveRight, privacyAfterRecording, dropWorkspacePadding,
     // Step 24: the Notifications desktop widget.
-    seedDesktopWidget("notifications", { enabled: false, position: "bottom-right" })
+    seedDesktopWidget("notifications", { enabled: false, position: "bottom-right" }),
+    // Step 25: the Disks desktop widget.
+    seedDesktopWidget("disks", { enabled: false, position: "top-right" })
 ];
 const schemaVersion = migrationSteps.length;
 
