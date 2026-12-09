@@ -1,5 +1,6 @@
 import QtQuick
 import "." as Panels
+import "../widgets" as Widgets
 
 // The Desktop Widgets section: a segmented choice of the connected monitors,
 // then the desktop widgets of the chosen one.
@@ -37,9 +38,14 @@ Column {
         }
     }
 
+    Widgets.SystemTimeZones {
+        id: timeZones
+    }
+
     Panels.DesktopWidgetsMonitorSettings {
         appearance: root.appearance
         monitors: root.monitors
         monitorName: root.selectedMonitor
+        knownZones: timeZones.names
     }
 }

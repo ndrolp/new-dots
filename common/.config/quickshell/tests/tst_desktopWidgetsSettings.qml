@@ -91,6 +91,7 @@ TestCase {
                 appearance: appearance
                 monitors: monitors
                 monitorName: "DELL U2720Q"
+                knownZones: ["America/Mexico_City", "Asia/Tokyo", "UTC"]
             }
         }
     }
@@ -335,12 +336,12 @@ TestCase {
         compare(all(media.parent, child => child.label === "Cava width" && child.visible).length, 0);
     }
 
-    // Every widget's grid builds the Cava rows hidden; these are the Cava
-    // grid's own.
+    // Every widget's settings build the other widgets' rows hidden; these are
+    // `widget`'s own (the Cava's by default).
     function field(item, label, widget) {
-        const grid = all(item, child => child.modelData !== undefined && child.modelData !== null
-            && child.modelData.widget === (widget || "cava") && child.cellWidth !== undefined)[0];
-        return all(grid, child => child.label === label && child.small !== undefined)[0];
+        const settings = all(item, child => child.modelData !== undefined && child.modelData !== null
+            && child.modelData.widget === (widget || "cava"))[0];
+        return all(settings, child => child.label === label && child.small !== undefined)[0];
     }
 
     function test_theCavaWidgetHasMediaInfoAndAProgressStyle() {
@@ -393,5 +394,64 @@ TestCase {
 
         compare(widgetsOf(built).edgePadding, 60);
         compare(padding.value, 60);
+    }
+
+    // The World clock's zones, a list under its switch and position.
+    function zoneRows(built) {
+        return all(field(built.item, "World clock zones", "worldClock"), child => child.zoneStatus !== undefined);
+    }
+
+    function zoneInputs(row) {
+        return all(row, child => child instanceof TextInput);
+    }
+
+    function type(input, text) {
+        input.forceActiveFocus();
+        input.selectAll();
+        for (let index = 0; index < text.length; index++)
+            keyClick(text[index]);
+        keyClick(Qt.Key_Return);
+    }
+
+    function test_onlyTheWorldClockShowsItsZones() {
+        const built = make();
+        const zones = field(built.item, "World clock zones", "worldClock");
+
+        verify(zones);
+        verify(zones.visible);
+        verify(!field(built.item, "World clock zones", "media").visible);
+    }
+
+    function test_zonesAreAddedEditedAndRemovedOnThatMonitorOnly() {
+        const built = make();
+        const add = buttons(field(built.item, "World clock zones", "worldClock"), "󰐕  Add zone")[0];
+
+        compare(zoneRows(built).length, 0);
+        add.activated();
+        add.activated();
+        compare(widgetsOf(built).worldClock.zones, [{ zone: "", label: "" }, { zone: "", label: "" }]);
+        compare(zoneRows(built).length, 2);
+
+        type(zoneInputs(zoneRows(built)[0])[0], "Asia/Tokyo");
+        type(zoneInputs(zoneRows(built)[0])[1], "Office");
+        type(zoneInputs(zoneRows(built)[1])[0], "UTC");
+        compare(widgetsOf(built).worldClock.zones,
+            [{ zone: "Asia/Tokyo", label: "Office" }, { zone: "UTC", label: "" }]);
+
+        buttons(zoneRows(built)[0], "Remove")[0].activated();
+        compare(widgetsOf(built).worldClock.zones, [{ zone: "UTC", label: "" }]);
+        compare(zoneInputs(zoneRows(built)[0])[0].text, "UTC");
+        compare(built.monitors.desktopWidgetsFor("Other").worldClock.zones, []);
+    }
+
+    function test_anUnknownZoneIsFlaggedInPlace() {
+        const built = make();
+        built.monitors.setDesktopWidgetSetting("DELL U2720Q", "worldClock", "zones",
+            [{ zone: "Asia/Tokyo", label: "" }, { zone: "Mars/Olympus", label: "" }, { zone: "", label: "" }]);
+        const rows = zoneRows(built);
+
+        compare(rows.map(row => row.zoneStatus), ["known", "unknown", "empty"]);
+        compare(rows.map(row => all(row, child => child.text === "Unknown zone" && child.visible).length),
+            [0, 1, 0]);
     }
 }

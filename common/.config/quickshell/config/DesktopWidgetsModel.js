@@ -57,6 +57,7 @@ const desktopWidgets = [
     // optional label (its city when empty).
     {
         name: "worldClock", label: "World clock", icon: "󰥔",
+        settings: ["World clock zones"],
         defaults: { enabled: false, position: "top-left", zones: [] }
     }
 ];
