@@ -25,6 +25,14 @@ QtObject {
     // The last minute of rates, oldest first, one per poll (NetworkGraph.js).
     property var networkDownloadHistory: []
     property var networkUploadHistory: []
+    // The last minute of CPU and memory use (percent) and CPU temperature
+    // (°C), oldest first, one per poll, for the System desktop widget.
+    property var cpuHistory: []
+    property var memoryHistory: []
+    property var temperatureHistory: []
+    property int cpuCores: 0
+    property real swapUsedGiB: 0
+    property real swapTotalGiB: 0
     property real gpuUsage: -1
     property real gpuTemperature: 0
     property real previousCpuTotal: 0
@@ -38,8 +46,10 @@ QtObject {
             const totalDelta = total - previousCpuTotal;
             const idleDelta = idle - previousCpuIdle;
 
-            if (totalDelta > 0)
+            if (totalDelta > 0) {
                 cpuUsage = Math.max(0, Math.min(100, (1 - idleDelta / totalDelta) * 100));
+                cpuHistory = NetworkGraph.pushSample(cpuHistory, cpuUsage, NetworkGraph.historyLength);
+            }
         }
 
         previousCpuTotal = total;
@@ -50,6 +60,12 @@ QtObject {
         memoryTotalGiB = totalKiB / 1048576;
         memoryUsedGiB = (totalKiB - availableKiB) / 1048576;
         memoryUsage = totalKiB > 0 ? memoryUsedGiB / memoryTotalGiB * 100 : 0;
+        memoryHistory = NetworkGraph.pushSample(memoryHistory, memoryUsage, NetworkGraph.historyLength);
+    }
+
+    function updateTemperature(celsius) {
+        temperature = celsius;
+        temperatureHistory = NetworkGraph.pushSample(temperatureHistory, celsius, NetworkGraph.historyLength);
     }
 
     function formatUptime() {
@@ -112,7 +128,9 @@ QtObject {
         command: ["sh", "-c",
             "awk '/^cpu / { total=0; for (i=2; i<=NF; i++) total+=$i; print \"cpu\", total, $5+$6; exit }' /proc/stat; "
             + "awk '/MemTotal:/ { total=$2 } /MemAvailable:/ { print \"mem\", total, $2 }' /proc/meminfo; "
-            + "sensors 2>/dev/null | awk '/Package id 0:/ { value=$4; gsub(/[+°C]/, \"\", value); print \"temp\", value; exit }'; "
+            + "sensors 2>/dev/null | awk '/^(Package id 0|Tctl):/ { value=($1 == \"Tctl:\") ? $2 : $4; gsub(/[+°C]/, \"\", value); print \"temp\", value; exit }'; "
+            + "awk '/SwapTotal:/ { total=$2 } /SwapFree:/ { print \"swap\", total, $2 }' /proc/meminfo; "
+            + "echo cores $(nproc 2>/dev/null || echo 0); "
             + "awk '{ print \"load\", $1, $2, $3 }' /proc/loadavg; "
             + "awk '{ print \"uptime\", int($1) }' /proc/uptime; "
             + "df -Pk \"$HOME\" | awk 'NR == 2 { print \"disk\", $3, $2 }'; "
@@ -141,7 +159,12 @@ QtObject {
                 else if (fields[0] === "mem")
                     root.updateMemory(Number(fields[1]), Number(fields[2]));
                 else if (fields[0] === "temp")
-                    root.temperature = Number(fields[1]);
+                    root.updateTemperature(Number(fields[1]));
+                else if (fields[0] === "swap") {
+                    root.swapTotalGiB = Number(fields[1]) / 1048576;
+                    root.swapUsedGiB = (Number(fields[1]) - Number(fields[2])) / 1048576;
+                } else if (fields[0] === "cores")
+                    root.cpuCores = Number(fields[1]);
                 else if (fields[0] === "load")
                     root.loadAverage = fields.slice(1).join(" / ");
                 else if (fields[0] === "uptime")

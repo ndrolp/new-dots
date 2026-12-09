@@ -6,7 +6,8 @@ Place reusable, self-contained visual widgets here.
 
 Each desktop widget (see *Desktop widget* in `GLOSSARY.md`) is its own
 component, a `DesktopCard` with its `widget` name, size and contents:
-`MediaDesktopWidget.qml`, `SystemDesktopWidget.qml`, `CalendarDesktopWidget.qml`,
+`MediaDesktopWidget.qml`, `SystemDesktopWidget.qml` (its tiles: `SystemTile.qml`,
+`SystemGraph.qml`; their colours and texts: `SystemDesktop.js`), `CalendarDesktopWidget.qml`,
 `NetworkDesktopWidget.qml`, `WeatherDesktopWidget.qml`, `CavaDesktopWidget.qml`,
 `NotificationsDesktopWidget.qml` (what it shows: `NotificationsDesktop.js`),
 `DisksDesktopWidget.qml` (its disks from df's output: `Disks.js`),
