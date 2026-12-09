@@ -157,4 +157,27 @@ TestCase {
         compare(item.progressColor, theme.red);
         compare(bars({ barCount: 2 }).progressColor, theme.accent);
     }
+
+    function test_aSoftEdgeBlendsTheColorsAcrossBarsInsteadOfSplittingOne() {
+        // Bars centered at 4, 14, 24, 34; the edge at 19 blends over 20px.
+        const item = bars({ width: 38, barCount: 4, barWidth: 8, gap: 2, progress: 0.5,
+            colorName: "white", progressColorName: "red", progressSoftness: 20 });
+        const [first, second, third, fourth] = drawn(item);
+
+        compare(painted(item), [0, 0, 0, 0]);
+        verify(Qt.colorEqual(first.color, theme.red));
+        compare(second.played, 0.75);
+        compare(third.played, 0.25);
+        verify(Qt.colorEqual(fourth.color, "#ffffff"));
+    }
+
+    function test_aSoftProgressFadesOutWhereItWas() {
+        const item = bars({ width: 38, barCount: 4, barWidth: 8, gap: 2, progress: 0.5,
+            progressSoftness: 20 });
+
+        item.progress = -1;
+        compare(item.edgeX, 19);
+        tryCompare(item, "progressStrength", 0);
+        compare(drawn(item)[0].played, 0);
+    }
 }
