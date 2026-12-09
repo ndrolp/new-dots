@@ -54,6 +54,7 @@ Column {
         "workspaces": [
             { label: "Hide empty workspaces", option: "hideEmpty" },
             { label: "Show workspace app counts", option: "appCountVisible" },
+            { label: "Style", option: "style" },
             { label: "Workspace radius", option: "radius" },
             { label: "Vertical padding", option: "verticalPadding" }
         ],

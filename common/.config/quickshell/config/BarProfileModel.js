@@ -49,6 +49,10 @@ const elementOptionDefaults = {
             "", "", "", "", "", "", "", "", "", ""],
         hideEmpty: false,
         appCountVisible: true,
+        // "numbers": a button with its number or glyph per workspace. "dots":
+        // as GNOME's indicator, a small dot per workspace and a long one for
+        // the shown workspace, with no labels or app counts.
+        style: "numbers",
         radius: 8,
         // The room above and below the buttons, across the bar: to the bar's
         // edges on an opaque bar, to the edge of their own pill on a
@@ -191,6 +195,7 @@ function setCapsulePlace(places, id, place) {
 // option is a switch.
 const elementOptionLimits = {
     "workspaces": {
+        style: { kind: "choice", choices: ["numbers", "dots"] },
         radius: { kind: "number", from: 0, to: 24 },
         verticalPadding: { kind: "number", from: 0, to: 16 }
     },
