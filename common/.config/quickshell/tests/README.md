@@ -43,7 +43,10 @@ the window's mask itself is Quickshell's and isn't tested here), what the
 Notifications desktop widget shows of the notification history: the unread
 count and the last three as app icon and title, never the body, live and
 hidden while the history is empty (`components/widgets/NotificationsDesktop.js`,
-`NotificationsDesktopWidget.qml`, `tst_notificationsDesktop.qml`), and what the
+`NotificationsDesktopWidget.qml`, `tst_notificationsDesktop.qml`), the
+Disks desktop widget's disks: one per real device at its topmost mount, no
+pseudo filesystems or boot partitions, and their used / total
+(`components/widgets/Disks.js`, `tst_disks.qml`), and what the
 Battery desktop widget shows: whether there is a battery, the charge and its
 state, the time to full or to empty and the power profile
 (`components/widgets/BatteryDesktop.js`, `tst_batteryDesktop.qml`). They also cover

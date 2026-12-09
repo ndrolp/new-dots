@@ -768,7 +768,9 @@ const migrationSteps = [
     pomodoroLiveRight, privacyAfterRecording, dropWorkspacePadding,
     // Step 24: the Notifications desktop widget.
     seedDesktopWidget("notifications", { enabled: false, position: "bottom-right" }),
-    // Step 25: the Battery desktop widget, off, at top-right.
+    // Step 25: the Disks desktop widget.
+    seedDesktopWidget("disks", { enabled: false, position: "top-right" }),
+    // Step 26: the Battery desktop widget, off, at top-right.
     seedDesktopWidget("battery", { enabled: false, position: "top-right" })
 ];
 const schemaVersion = migrationSteps.length;

@@ -128,6 +128,12 @@ Variants {
                 notificationHistory: root.notificationHistory
             }
 
+            DisksDesktopWidget {
+                appearance: root.appearance
+                desktop: monitorScope.desktop
+                stack: monitorStack
+            }
+
             BatteryDesktopWidget {
                 appearance: root.appearance
                 desktop: monitorScope.desktop
