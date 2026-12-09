@@ -119,19 +119,31 @@ TestCase {
         compare(media.checked, true);
     }
 
-    function test_theBatteryWidgetIsOffAtTopRightWithItsSwitchAndPosition() {
+    // Each new desktop widget starts off at its place, with its switch and
+    // its position in the settings.
+    function test_aNewDesktopWidgetIsOffAtItsPlaceWithItsSwitchAndPosition_data() {
+        return [
+            { tag: "notifications", widget: "notifications", label: "Notifications",
+                vertical: "bottom", horizontal: "right" },
+            { tag: "disks", widget: "disks", label: "Disks", vertical: "top", horizontal: "right" },
+            { tag: "battery", widget: "battery", label: "Battery", vertical: "top", horizontal: "right" },
+            { tag: "world clock", widget: "worldClock", label: "World clock", vertical: "top", horizontal: "left" }
+        ];
+    }
+
+    function test_aNewDesktopWidgetIsOffAtItsPlaceWithItsSwitchAndPosition(data) {
         const built = make();
-        const battery = switchRow(built.item, "Battery");
-        const placement = placementOf(battery);
+        const row = switchRow(built.item, data.label);
+        const placement = placementOf(row);
 
-        compare(battery.checked, false);
-        compare(placement.label, "Battery position");
-        compare(placement.vertical.value, "top");
-        compare(placement.horizontal.value, "right");
+        compare(row.checked, false);
+        compare(placement.label, data.label + " position");
+        compare(placement.vertical.value, data.vertical);
+        compare(placement.horizontal.value, data.horizontal);
 
-        battery.toggled();
+        row.toggled();
 
-        compare(widgetsOf(built).battery.enabled, true);
+        compare(widgetsOf(built)[data.widget].enabled, true);
     }
 
     // A desktop widget's placement sits beside its switch: one segmented

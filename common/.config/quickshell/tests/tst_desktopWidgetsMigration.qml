@@ -315,6 +315,24 @@ TestCase {
         compare(migrated[philips].desktopWidgets.order, liveDesktop.order);
     }
 
+    // Files saved at schema version 23, before the Notifications widget came:
+    // each monitor with saved desktop widgets gets it off at bottom-right, and
+    // keeps what it already had of it.
+    function test_monitorsSavedBeforeTheNotificationsWidgetGetItOffAtBottomRight() {
+        const saved = migrateFixtures();
+        const displaySettings = saved.monitors.displaySettings;
+        delete displaySettings[aoc].desktopWidgets.notifications;
+        delete displaySettings[philips].desktopWidgets.notifications;
+        displaySettings[samsung].desktopWidgets.notifications = { enabled: true };
+        saved.appearance.schemaVersion = 23;
+
+        const migrated = SchemaMigrations.migrate(saved.appearance, saved.monitors).monitors.displaySettings;
+
+        compare(migrated[aoc].desktopWidgets.notifications, { enabled: false, position: "bottom-right" });
+        compare(migrated[philips].desktopWidgets.notifications, { enabled: false, position: "bottom-right" });
+        compare(migrated[samsung].desktopWidgets.notifications, { enabled: true, position: "bottom-right" });
+    }
+
     function test_theCoverGrowsWithTheTextSize() {
         verify(DesktopWidgetsModel.cavaCoverSize(16) > DesktopWidgetsModel.cavaCoverSize(13));
     }
