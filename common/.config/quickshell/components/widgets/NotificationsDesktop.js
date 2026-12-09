@@ -9,6 +9,11 @@
 
 const shownCount = 3;
 
+// The unread count as the widget writes it: "99+" past 99.
+function countText(count) {
+    return count > 99 ? "99+" : String(count);
+}
+
 // Whether the widget shows: only while the history has notifications.
 function shown(items) {
     return !!items && items.length > 0;

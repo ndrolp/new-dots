@@ -32,7 +32,7 @@ DesktopCard {
         ShellText {
             width: parent.width
             text: notificationsCard.unreadCount > 0
-                ? "󰂚  " + (notificationsCard.unreadCount > 99 ? "99+" : notificationsCard.unreadCount) + " UNREAD"
+                ? "󰂚  " + NotificationsDesktop.countText(notificationsCard.unreadCount) + " UNREAD"
                 : "󰂜  NOTIFICATIONS"
             color: notificationsCard.unreadCount > 0 ? notificationsCard.theme.accent
                 : notificationsCard.theme.textMuted

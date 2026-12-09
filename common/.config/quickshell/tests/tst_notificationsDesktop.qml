@@ -51,6 +51,19 @@ TestCase {
         compare(NotificationsDesktop.latest([]).length, 0);
     }
 
+    function test_theUnreadCountStopsAt99Plus_data() {
+        return [
+            { tag: "one", count: 1, text: "1" },
+            { tag: "99", count: 99, text: "99" },
+            { tag: "100", count: 100, text: "99+" },
+            { tag: "many", count: 1234, text: "99+" }
+        ];
+    }
+
+    function test_theUnreadCountStopsAt99Plus(data) {
+        compare(NotificationsDesktop.countText(data.count), data.text);
+    }
+
     function test_itShowsOnlyWhileTheHistoryHasNotifications() {
         verify(NotificationsDesktop.shown([record(1)]));
         verify(!NotificationsDesktop.shown([]));
