@@ -160,6 +160,12 @@ QtObject {
         return BarProfileModel.profileValue(barProfileState, profileName, key);
     }
 
+    // Whether `monitorName`'s bar clock uses 12-hour time; `displaySettings`
+    // comes from monitors.json.
+    function monitorClockTwelveHour(displaySettings, monitorName) {
+        return BarProfileModel.monitorClockTwelveHour(barProfileState, displaySettings, monitorName);
+    }
+
     // The density preset the edited sizes match ("" if none): presets are a
     // shortcut, so the matching one is derived instead of stored.
     readonly property string matchingDensityPreset: BarProfileModel.matchingDensityPreset(editedBarProfile)
