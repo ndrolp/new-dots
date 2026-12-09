@@ -29,6 +29,7 @@ hl.bind(
 	{ description = "Toggle scratchpad workspace" }
 )
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("hyprpicker -a"), { description = "Pick a colour from the screen" })
+hl.bind(win .. " + SHIFT + C", hl.dsp.exec_cmd("hyprpicker -a"), { description = "Pick a colour from the screen" })
 hl.bind(
 	mainMod .. " + SHIFT + S",
 	hl.dsp.window.move({ workspace = "special:magic" }),

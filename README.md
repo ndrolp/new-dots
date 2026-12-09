@@ -78,6 +78,7 @@ One of the bar styles: the bar becomes a single capsule centred at the top. Hove
 | `Ctrl` + `Alt` + `1`–`4` | Bar style: the bar profiles, in name order |
 | `Super` + `T` | Colorscheme picker |
 | `Super` + `A` | App menu at the cursor |
+| `Super` + `Shift` + `C` | Color picker (copies the color) |
 
 ## Layout
 
