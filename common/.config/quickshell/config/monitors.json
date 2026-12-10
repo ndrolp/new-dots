@@ -231,7 +231,7 @@
                 ],
                 "system": {
                     "enabled": true,
-                    "position": "bottom-left"
+                    "position": "bottom-right"
                 },
                 "weather": {
                     "enabled": false,
