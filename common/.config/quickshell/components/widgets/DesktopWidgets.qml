@@ -30,6 +30,14 @@ Variants {
         readonly property string monitorDescription: hyprlandMonitor !== null
             && hyprlandMonitor.description !== "" ? hyprlandMonitor.description : modelData.name
         readonly property var desktop: root.monitors.desktopWidgetsFor(monitorDescription)
+        // What the cards take from a bar profile comes from this monitor's
+        // own, not from the one being edited in the settings.
+        readonly property string profileName: root.monitors.barProfileFor(monitorDescription)
+        readonly property var cardAppearance: ({
+            radius: root.appearance.barProfileValue(profileName, "radius"),
+            textSize: root.appearance.barProfileValue(profileName, "textSize"),
+            motion: root.appearance.motion
+        })
 
         FollowedPlayer {
             id: followedPlayer
@@ -88,7 +96,7 @@ Variants {
             }
 
             MediaDesktopWidget {
-                appearance: root.appearance
+                appearance: monitorScope.cardAppearance
                 desktop: monitorScope.desktop
                 stack: monitorStack
                 followed: followedPlayer
@@ -96,53 +104,53 @@ Variants {
             }
 
             SystemDesktopWidget {
-                appearance: root.appearance
+                appearance: monitorScope.cardAppearance
                 desktop: monitorScope.desktop
                 stack: monitorStack
                 systemMonitor: root.systemMonitor
             }
 
             CalendarDesktopWidget {
-                appearance: root.appearance
+                appearance: monitorScope.cardAppearance
                 desktop: monitorScope.desktop
                 stack: monitorStack
             }
 
             NetworkDesktopWidget {
-                appearance: root.appearance
+                appearance: monitorScope.cardAppearance
                 desktop: monitorScope.desktop
                 stack: monitorStack
                 systemMonitor: root.systemMonitor
             }
 
             WeatherDesktopWidget {
-                appearance: root.appearance
+                appearance: monitorScope.cardAppearance
                 desktop: monitorScope.desktop
                 stack: monitorStack
             }
 
             NotificationsDesktopWidget {
-                appearance: root.appearance
+                appearance: monitorScope.cardAppearance
                 desktop: monitorScope.desktop
                 stack: monitorStack
                 notificationHistory: root.notificationHistory
             }
 
             DisksDesktopWidget {
-                appearance: root.appearance
+                appearance: monitorScope.cardAppearance
                 desktop: monitorScope.desktop
                 stack: monitorStack
             }
 
             BatteryDesktopWidget {
-                appearance: root.appearance
+                appearance: monitorScope.cardAppearance
                 desktop: monitorScope.desktop
                 stack: monitorStack
             }
 
             // Its times follow the 12/24h option of the monitor's bar clock.
             WorldClockDesktopWidget {
-                appearance: root.appearance
+                appearance: monitorScope.cardAppearance
                 desktop: monitorScope.desktop
                 stack: monitorStack
                 twelveHour: root.appearance.monitorClockTwelveHour(root.monitors.displaySettings,
@@ -171,7 +179,7 @@ Variants {
             mask: Region {}
 
             CavaDesktopWidget {
-                appearance: root.appearance
+                appearance: monitorScope.cardAppearance
                 desktop: monitorScope.desktop
                 stack: monitorStack
                 followed: followedPlayer
