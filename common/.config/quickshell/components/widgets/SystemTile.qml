@@ -44,6 +44,7 @@ Rectangle {
         anchors.bottom: parent.bottom
         anchors.margins: 1
         height: parent.height * 0.5
+        radius: Math.max(0, tile.radius - 1)
         history: tile.history
         color: tile.tint
         low: tile.low
